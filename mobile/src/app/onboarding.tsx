@@ -1,6 +1,6 @@
 /* First run: welcome → your name → your cards → a first answer from their own wallet. */
 import * as Haptics from 'expo-haptics';
-import { useMemo, useRef, useState } from 'react';
+import { type ReactNode, useMemo, useRef, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import Animated, { FadeInRight, FadeOutLeft } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -55,11 +55,12 @@ function Welcome({ next }: { next: () => void }) {
         onLayout={e => { const w = Math.round(e.nativeEvent.layout.width); if (w && w !== width) setWidth(w); }}
         onMomentumScrollEnd={e => setI(Math.round(e.nativeEvent.contentOffset.x / width))}>
         {SLIDES.map(s => (
-          <View key={s.key} style={{ width, flexShrink: 0, paddingHorizontal: GUTTER }}>
-            <View style={styles.visual} pointerEvents="none"><SlideArt k={s.key} /></View>
+          /* The text always gets its full height; the picture shrinks into what's left (short screens, iPad's iPhone mode), and the slide scrolls rather than clip */
+          <ScrollView key={s.key} style={{ width, flexShrink: 0 }} contentContainerStyle={styles.slide} showsVerticalScrollIndicator={false}>
+            <View style={styles.visual} pointerEvents="none"><Fit><SlideArt k={s.key} /></Fit></View>
             <Text style={styles.welcomeH}>{s.title}</Text>
             <Text style={styles.welcomeP}>{s.body}</Text>
-          </View>
+          </ScrollView>
         ))}
       </ScrollView>
       <View style={{ paddingHorizontal: GUTTER, paddingBottom: insets.bottom + 8 }}>
@@ -71,6 +72,17 @@ function Welcome({ next }: { next: () => void }) {
           <Text style={styles.restoreText}>Have a backup? <Text style={{ color: '#fff', textDecorationLine: 'underline' }}>Restore it</Text></Text>
         </Pressable>
       </View>
+    </View>
+  );
+}
+
+/* Scales its child down (never up) to fit the box's height */
+function Fit({ children }: { children: ReactNode }) {
+  const [box, setBox] = useState(0), [kid, setKid] = useState(0);
+  const scale = box && kid ? Math.min(1, box / kid) : 1;
+  return (
+    <View style={{ flex: 1, justifyContent: 'center' }} onLayout={e => setBox(e.nativeEvent.layout.height)}>
+      <View style={{ transform: [{ scale }] }} onLayout={e => setKid(e.nativeEvent.layout.height)}>{children}</View>
     </View>
   );
 }
@@ -168,7 +180,8 @@ function NameStep({ back, next }: { back: () => void; next: () => void }) {
 }
 
 function CardsAndDone({ back }: { back: () => void }) {
-  const c = useColors(), insets = useSafeAreaInsets(), ctx = useCtx(), update = useApp(s => s.update);
+  const c = useColors(), insets = useSafeAreaInsets(), ctx = useCtx(), update = useApp(s => s.update), win = useWindowDimensions();
+  const art = Math.min(140, Math.floor((win.width - GUTTER * 2) * 0.48) - 24); // fits inside a tile's padding + border on narrow screens
   const [sel, setSel] = useState<string[]>([]), [q, setQ] = useState(''), [done, setDone] = useState(false);
   const name = (ctx.state.profile.name || '').trim().split(/\s+/)[0];
   const ids = useMemo(() => {
@@ -229,7 +242,7 @@ function CardsAndDone({ back }: { back: () => void }) {
             return (
               <Pressable key={id} onPress={() => toggle(id)} accessibilityState={{ selected: on }}
                 style={({ pressed }) => [styles.obCard, { backgroundColor: c.surface, borderColor: on ? c.accent : 'transparent', transform: [{ scale: pressed ? 0.97 : 1 }] }]}>
-                <CardArt product={id} width={140} />
+                <CardArt product={id} width={art} />
                 <Text style={[styles.obName, { color: c.ink }]} numberOfLines={2}>{brandOf(ctx, p.brand).short} {p.name}</Text>
                 {on ? <View style={[styles.check, { backgroundColor: c.primary }]}><Icon name="check" color={c.onPrimary} size={16} strokeWidth={2.4} /></View> : null}
               </Pressable>
@@ -251,7 +264,8 @@ const styles = StyleSheet.create({
   introTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: GUTTER, minHeight: 44 },
   skip: { minHeight: 44, minWidth: 44, alignItems: 'flex-end', justifyContent: 'center' },
   skipText: { fontFamily: fonts.semibold, fontSize: 16, color: 'rgba(255,255,255,0.72)' },
-  visual: { height: 300, justifyContent: 'center', marginTop: 8, marginBottom: 20 },
+  slide: { flexGrow: 1, paddingHorizontal: GUTTER, paddingBottom: 16 },
+  visual: { flex: 1, minHeight: 140, maxHeight: 300, marginTop: 8, marginBottom: 20 },
   fan: { height: 190, alignItems: 'center' },
   fanCard: { position: 'absolute', top: 12 },
   welcomeH: { fontFamily: fonts.display, fontSize: 36, lineHeight: 39, letterSpacing: -1, color: '#fff', maxWidth: 330 },
