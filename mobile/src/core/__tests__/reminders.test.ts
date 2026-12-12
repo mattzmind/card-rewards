@@ -22,21 +22,27 @@ test('Freedom Flex (activate by the 14th): nudges early in the quarter, then a w
     ['act30:w1:2026-Q4', new Date(2026, 9, 31).toDateString()],
     ['due7:w1:2026-Q4', new Date(2026, 11, 7).toDateString()],
     ['due1:w1:2026-Q4', new Date(2026, 11, 13).toDateString()],
+    /* next quarter, once the catalog has its categories: a heads-up when activation opens, then the same deadline nudges */
+    ['open:w1:2027-Q1', new Date(2026, 11, 15).toDateString()],
+    ['due7:w1:2027-Q1', new Date(2027, 2, 7).toDateString()],
+    ['due1:w1:2027-Q1', new Date(2027, 2, 13).toDateString()],
   ]);
   expect(plan[0].date.getHours()).toBe(10);
   expect(plan[3].body).toMatch(/by Dec 14/);
 });
 
 test('no reminders once activated, dismissed, or deactivated', () => {
-  expect(ids(ctxAt('2026-10-04T12:00:00', [card('w1', 'chase_freedom_flex', { activated: ['2026-Q4'] })]))).toEqual([]);
-  expect(ids(ctxAt('2026-10-04T12:00:00', [card('w1', 'chase_freedom_flex', { dismissed: ['act:2026-Q4'] })]))).toEqual([]);
+  const q4 = (ctx: Ctx) => ids(ctx).filter(id => id.endsWith('2026-Q4'));
+  expect(q4(ctxAt('2026-10-04T12:00:00', [card('w1', 'chase_freedom_flex', { activated: ['2026-Q4'] })]))).toEqual([]);
+  expect(q4(ctxAt('2026-10-04T12:00:00', [card('w1', 'chase_freedom_flex', { dismissed: ['act:2026-Q4'] })]))).toEqual([]);
+  expect(ids(ctxAt('2026-10-04T12:00:00', [card('w1', 'chase_freedom_flex', { activated: ['2026-Q4', '2027-Q1'] })]))).toEqual([]);
   expect(ids(ctxAt('2026-10-04T12:00:00', [card('w1', 'chase_freedom_flex', { inactive: '2026-09-01' })]))).toEqual([]);
 });
 
 test('past dates are never scheduled', () => {
   const plan = reminderPlan(ctxAt('2026-12-10T12:00:00', [card('w1', 'chase_freedom_flex')]));
-  expect(plan.map(r => r.id)).toEqual(['due1:w1:2026-Q4']);
-  expect(reminderPlan(ctxAt('2026-12-20T12:00:00', [card('w1', 'chase_freedom_flex')]))).toEqual([]);
+  expect(plan.map(r => r.id)).toEqual(['due1:w1:2026-Q4', 'open:w1:2027-Q1', 'due7:w1:2027-Q1', 'due1:w1:2027-Q1']);
+  expect(ids(ctxAt('2026-12-20T12:00:00', [card('w1', 'chase_freedom_flex')]))).toEqual(['due7:w1:2027-Q1', 'due1:w1:2027-Q1']);
 });
 
 test('Discover (activate before you spend, no retro deadline) reminds before quarter end', () => {

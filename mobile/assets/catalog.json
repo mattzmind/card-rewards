@@ -1,5 +1,5 @@
 {
- "version": "2026.10.13-v2",
+ "version": "2026.12.11",
  "updated": "2026-09-29",
  "brands": {
   "amex": {
@@ -564,14 +564,22 @@
       ],
       "label": "Grocery stores (not Walmart or Target) & dining",
       "opens": "2026-09-15"
+     },
+     "2027-Q1": {
+      "cats": [
+       "grocery",
+       "streaming"
+      ],
+      "label": "Grocery stores (not Walmart or Target) & top streaming",
+      "opens": "2026-12-15"
      }
     }
    },
    "perks": [],
    "source": {
     "url": "https://creditcards.chase.com/cash-back-credit-cards/freedom/flex",
-    "checked": "2026-09-29",
-    "note": "2026 calendar from NerdWallet's Chase Freedom calendar; Q4 confirmed on Chase's page. Network confirm on your card."
+    "checked": "2026-12-11",
+    "note": "2026 calendar from NerdWallet's Chase Freedom calendar; Q4 2026 and Q1 2027 (activate starting Dec 15, 2026) confirmed on Chase's page. Network confirm on your card."
    }
   },
   "chase_sapphire_preferred": {
@@ -3080,6 +3088,14 @@
       ],
       "label": "Grocery stores (not Walmart or Target) & dining",
       "opens": "2026-09-15"
+     },
+     "2027-Q1": {
+      "cats": [
+       "grocery",
+       "streaming"
+      ],
+      "label": "Grocery stores (not Walmart or Target) & top streaming",
+      "opens": "2026-12-15"
      }
     }
    },

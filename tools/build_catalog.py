@@ -94,10 +94,11 @@ products = {
         "2026-Q1": {"cats": ["dining"], "label": "Restaurants"},
         "2026-Q2": {"cats": ["amazon", "wholefoods"], "label": "Amazon, Whole Foods & Chase Travel"},
         "2026-Q3": {"cats": ["gas", "entertainment", "transit"], "label": "Gas & EV charging, live entertainment, public transit"},
-        "2026-Q4": {"cats": ["grocery", "dining"], "label": "Grocery stores (not Walmart or Target) & dining", "opens": "2026-09-15"}}},
+        "2026-Q4": {"cats": ["grocery", "dining"], "label": "Grocery stores (not Walmart or Target) & dining", "opens": "2026-09-15"},
+        "2027-Q1": {"cats": ["grocery", "streaming"], "label": "Grocery stores (not Walmart or Target) & top streaming", "opens": "2026-12-15"}}},
     "perks": [],
-    "source": src("https://creditcards.chase.com/cash-back-credit-cards/freedom/flex",
-                  "2026 calendar from NerdWallet's Chase Freedom calendar; Q4 confirmed on Chase's page. Network confirm on your card.")},
+    "source": {"url": "https://creditcards.chase.com/cash-back-credit-cards/freedom/flex", "checked": "2026-12-11",
+               "note": "2026 calendar from NerdWallet's Chase Freedom calendar; Q4 2026 and Q1 2027 (activate starting Dec 15, 2026) confirmed on Chase's page. Network confirm on your card."}},
   "chase_sapphire_preferred": {
     "brand": "chase", "name": "Sapphire Preferred", "short": "Chase Sapphire", "network": "visa",
     "fee": 95, "type": "points", "cpp": 1, "base": 1,
@@ -1087,7 +1088,7 @@ LOGIN = {
 for k, u in LOGIN.items():
     brands[k]["login"] = u
 
-catalog = {"version": "2026.10.13-v2", "updated": CHECKED, "brands": brands, "products": products, "stores": stores}
+catalog = {"version": "2026.12.11", "updated": CHECKED, "brands": brands, "products": products, "stores": stores}
 out = pathlib.Path(__file__).resolve().parent.parent / "catalog.json"  # repo root, next to index.html
 out.write_text(json.dumps(catalog, indent=1, ensure_ascii=False))
 print(f"{len(products)} cards, {len(brands)} brands -> {out}")
