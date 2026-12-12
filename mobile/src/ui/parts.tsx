@@ -108,12 +108,22 @@ export function CloseButton({ onPress, label = 'Close' }: { onPress: () => void;
    child of the sheet's root ScrollView with stickyHeaderIndices={[0]}: it stays pinned while the content scrolls under it.
    Keep the ScrollView as the sheet's root. iOS form sheets don't give a wrapper View a height, so a
    View > [bar, ScrollView] layout either overlaps the bar or collapses the ScrollView to nothing. */
-export function SheetBar({ onClose, left, bg, title }: { onClose: () => void; left?: ReactNode; bg?: string; title?: string }) {
+/* onBack (instead of onClose): a page pushed inside a sheet (Profile > Data & Privacy) gets a round back arrow on
+   the left and no X; swiping right also goes back. */
+export function SheetBar({ onClose, onBack, left, bg, title }: { onClose?: () => void; onBack?: () => void; left?: ReactNode; bg?: string; title?: string }) {
   const c = useColors();
   return (
     <View style={[styles.bar, { backgroundColor: bg || c.bg }]}>
       {title ? <Text style={[styles.barTitle, { color: c.ink }]} accessibilityRole="header" numberOfLines={1} pointerEvents="none">{title}</Text> : null}
-      <View style={{ flex: 1 }}>{left}</View><CloseButton onPress={onClose} />
+      <View style={{ flex: 1, alignItems: 'flex-start' }}>
+        {onBack ? (
+          <Pressable onPress={() => { tap(); onBack(); }} hitSlop={8} accessibilityRole="button" accessibilityLabel="Back"
+            style={[styles.round, { backgroundColor: c.surface, borderColor: c.line }]}>
+            <Icon name="chevL" color={c.ink} size={20} />
+          </Pressable>
+        ) : left}
+      </View>
+      {onClose ? <CloseButton onPress={onClose} /> : <View style={{ width: 44, height: 44 }} />}
     </View>
   );
 }

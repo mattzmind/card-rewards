@@ -1,4 +1,4 @@
-/* Data & Privacy (from Profile), grouped like Profile: backup and restore, how Lucro keeps your data, the privacy policy,
+/* Data & Privacy, pushed inside the Profile sheet (back arrow, or swipe right), grouped like Profile: backup and restore, how Lucro keeps your data, the privacy policy,
    and Erase all data on its own at the bottom. */
 import { router } from 'expo-router';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
@@ -25,7 +25,7 @@ export default function Privacy() {
 
   return (
     <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={styles.wrap} stickyHeaderIndices={[0]}>
-      <SheetBar onClose={() => router.back()} title="Data & Privacy" />
+      <SheetBar onBack={() => router.back()} title="Data & Privacy" />
 
       <GroupLabel>Backup</GroupLabel>
       <List grouped>

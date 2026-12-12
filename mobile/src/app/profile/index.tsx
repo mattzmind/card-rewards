@@ -99,13 +99,13 @@ export default function Profile() {
 
       <GroupLabel>Your data</GroupLabel>
       <List grouped>
-        <Row first icon="lock" title="Data & Privacy" onPress={() => go('/privacy')} right={chev(undefined, stale)}
+        <Row first icon="lock" title="Data & Privacy" onPress={() => go('/profile/privacy')} right={chev(undefined, stale)}
           sub={backedUp ? `Last backup ${shortDate(backedUp)}` : 'No backup yet'} />
       </List>
 
       <GroupLabel>App</GroupLabel>
       <List grouped>
-        <Row first icon="bell" title="Notifications" onPress={() => go('/notification-settings')} right={chev(notify)} />
+        <Row first icon="bell" title="Notifications" onPress={() => go('/profile/notification-settings')} right={chev(notify)} />
       </List>
 
       <GroupLabel>Display</GroupLabel>

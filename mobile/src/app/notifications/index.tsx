@@ -45,14 +45,14 @@ export default function Notifications() {
   return (
     <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={styles.wrap}>
       <View style={styles.head}>
-        <Pressable onPress={() => { tap(); router.push('/notification-settings'); }} accessibilityLabel="Notification settings"
+        <Pressable onPress={() => { tap(); router.push('/notifications/settings'); }} accessibilityLabel="Notification settings"
           style={[styles.round, { backgroundColor: c.surface, borderColor: c.line }]}><Icon name="gear" color={c.ink} size={20} /></Pressable>
         <Text style={[styles.title, { color: c.ink }]}>Notifications</Text>
         <Pressable onPress={() => router.back()} accessibilityLabel="Close" style={[styles.round, { backgroundColor: c.surface, borderColor: c.line }]}><Icon name="x" color={c.ink} size={20} /></Pressable>
       </View>
 
       {tasks.length && !ctx.state.profile.reminders ? (
-        <Pressable onPress={async () => { tap(); if (await enableReminders()) toast("Reminders on. We'll give you a heads-up before deadlines."); else router.push('/notification-settings'); }}
+        <Pressable onPress={async () => { tap(); if (await enableReminders()) toast("Reminders on. We'll give you a heads-up before deadlines."); else router.push('/notifications/settings'); }}
           style={[styles.remind, { backgroundColor: c.surface, borderColor: c.line }]}>
           <View style={[styles.ic, { backgroundColor: c.hl }]}><Icon name="bell" color={c.hlInk} size={22} /></View>
           <View style={{ flex: 1 }}>

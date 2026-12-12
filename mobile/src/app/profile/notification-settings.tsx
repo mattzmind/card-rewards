@@ -1,4 +1,5 @@
-/* Notification settings (from Profile, or the gear in the Notifications inbox). Grouped like Profile.
+/* Notification settings, pushed inside the Profile sheet (and the Notifications inbox's, via notifications/settings).
+   Grouped like Profile, with a back arrow.
    The phone controls whether Lucro may notify and how (banners, sounds, Lock Screen); this screen only picks which
    activity sends a reminder. A banner on top asks for permission, or points to the phone's Settings when it's blocked. */
 import { router } from 'expo-router';
@@ -32,7 +33,7 @@ export default function NotificationSettings() {
 
   return (
     <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={styles.wrap} stickyHeaderIndices={[0]}>
-      <SheetBar onClose={() => router.back()} title="Notifications" />
+      <SheetBar onBack={() => router.back()} title="Notifications" />
 
       {perm && !on ? (
         <View style={[styles.banner, { backgroundColor: c.surface }]}>
