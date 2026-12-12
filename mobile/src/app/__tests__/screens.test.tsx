@@ -351,6 +351,21 @@ test('Onboarding starts on the welcome screen', async () => {
   expect(screen.getByText('What is your name?')).toBeTruthy();
 });
 
+test('Last onboarding screen: a cheat sheet from the cards picked, and a reminders card for quarterly cards', async () => {
+  useApp.getState().replace({ people: [{ id: 'me', name: 'Alex' }], recents: [], usage: {}, reports: [], favs: [], profile: { name: 'Alex', theme: 'system' }, wallet: [] });
+  await render(<Onboarding />);
+  await fireEvent.press(screen.getByText('Skip'));
+  await fireEvent.press(screen.getByText('Continue'));
+  await fireEvent.press(screen.getByText(/Freedom Flex/));
+  await fireEvent.press(screen.getByText(/Gold/));
+  await fireEvent.press(screen.getByText('Add 2 cards'));
+  expect(screen.getByText(/cheat sheet/)).toBeTruthy();
+  expect(screen.getByText('Grocery')).toBeTruthy();
+  expect(screen.getByText('Dining')).toBeTruthy();
+  expect(screen.getByText('Never miss a 5% quarter')).toBeTruthy();
+  expect(screen.getByText('Turn on reminders')).toBeTruthy();
+});
+
 test('Finishing onboarding queues the one-time welcome, which shows the cards just added', async () => {
   useApp.getState().replace({ people: [{ id: 'me', name: 'Alex' }], recents: [], usage: {}, reports: [], favs: [], profile: { name: 'Alex', theme: 'system' }, wallet: [] });
   await render(<Onboarding />);

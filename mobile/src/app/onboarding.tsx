@@ -5,18 +5,20 @@ import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleShee
 import Animated, { FadeInRight, FadeOutLeft } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { POPULAR_CARDS, catById } from '@/core/cats';
+import { POPULAR_CARDS, POPULAR_CATS } from '@/core/cats';
 import { iso, makeClock } from '@/core/dates';
 import { brandOf, dn, fmtRate, productOf, rank } from '@/core/engine';
+import { earnCats } from '@/core/wallet';
 import { newCard, useApp, useCtx } from '@/store/app';
 import { importBackup } from '@/store/backup';
+import { enableReminders } from '@/store/reminders';
 import { CardArt } from '@/ui/card-art';
 import { Icon } from '@/ui/icon';
 import { Button, List, Row, tap } from '@/ui/parts';
 import { GUTTER, fonts, useColors } from '@/ui/theme';
 
 const INK = '#0B1412', LIME = '#A3E635';
-const PREVIEW = ['grocery', 'dining', 'gas'];
+const pop = (id: string) => { const i = POPULAR_CATS.indexOf(id); return i < 0 ? 99 : i; }; // cheat sheet: popular categories first
 
 export default function Onboarding() {
   const [step, setStep] = useState(1);
@@ -191,9 +193,14 @@ function CardsAndDone({ back }: { back: () => void }) {
   }, [q, ctx]);
   const toggle = (id: string) => { tap(); setSel(s => (s.includes(id) ? s.filter(x => x !== id) : [...s, id])); };
 
-  /* Preview answers from the cards they picked, before anything is saved */
+  /* Cheat sheet from the cards they picked, before anything is saved: every category one of them earns extra in,
+     popular ones first, then by rate; up to 6. Plus a reminders card when a card has quarterly bonuses or picks. */
   const previewCtx = useMemo(() => ({ ...ctx, state: { ...ctx.state, wallet: sel.map(newCard) }, clock: makeClock() }), [ctx, sel]);
-  const picks = PREVIEW.map(id => { const cat = catById(id)!, b = rank(previewCtx, cat)[0]; return b ? { cat, b } : null; }).filter(Boolean) as { cat: NonNullable<ReturnType<typeof catById>>; b: ReturnType<typeof rank>[number] }[];
+  const picks = earnCats(previewCtx).filter(cat => !cat.parent).map(cat => ({ cat, b: rank(previewCtx, cat)[0] })).filter(x => x.b) // no sub-categories (Costco gas under Gas)
+    .sort((a, z) => pop(a.cat.id) - pop(z.cat.id) || z.b.rate - a.b.rate).slice(0, 6);
+  const quarterly = sel.map(id => productOf(ctx, id)).find(p => p && (p.rotating || (p.choice || []).some(s => s.period === 'quarter')));
+  const [remind, setRemind] = useState<'off' | 'on' | 'blocked'>(ctx.state.profile.reminders ? 'on' : 'off');
+  const turnOn = async () => { tap(); setRemind((await enableReminders()) ? 'on' : 'blocked'); };
 
   const finish = () => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
@@ -209,14 +216,30 @@ function CardsAndDone({ back }: { back: () => void }) {
           <Text style={[styles.h1, { color: c.ink }]}>{name ? `You're all set, ${name}.` : "You're all set."}</Text>
           {picks.length ? (
             <>
-              <Text style={[styles.p, { color: c.muted }]}>Here’s what Lucro picks from your wallet:</Text>
+              <Text style={[styles.p, { color: c.muted }]}>Your cheat sheet: the card to use for each.</Text>
               <List>{picks.map(({ cat, b }, i) => (
-                <Row key={cat.id} first={i === 0} icon={cat.id} title={dn(previewCtx, b.w)} sub={cat.label}
-                  right={<Text style={[styles.rate, { color: c.rate }]}>{fmtRate(b.rate)}%</Text>} />
+                <Row key={cat.id} first={i === 0} icon={cat.id} title={cat.label}
+                  sub={dn(previewCtx, b.w) + (b.flags.includes('activate') ? ' · after you activate' : b.flags.includes('confirm') ? ' · once you pick' : '')}
+                  right={<View style={styles.cheatRight}><CardArt product={b.w.product} width={44} plain /><Text style={[styles.rate, { color: c.rate }]}>{fmtRate(b.rate)}%</Text></View>} />
               ))}</List>
-              <Text style={[styles.p, { color: c.muted, fontSize: 14 }]}>Search any store on Earn to get the best card for it.</Text>
+              <Text style={[styles.p, { color: c.muted, fontSize: 14 }]}>Anywhere else, search the store on Earn and Lucro picks the card.</Text>
             </>
-          ) : <Text style={[styles.p, { color: c.muted }]}>Add your cards any time from the Wallet tab, and Lucro will pick the best one for every purchase.</Text>}
+          ) : sel.length ? <Text style={[styles.p, { color: c.muted }]}>Your cards earn the same everywhere. Search any store on Earn to see what each one pays.</Text>
+            : <Text style={[styles.p, { color: c.muted }]}>Add your cards any time from the Wallet tab, and Lucro will pick the best one for every purchase.</Text>}
+          {quarterly ? (
+            <View style={[styles.remindCard, { backgroundColor: c.surface, borderColor: c.line }]}>
+              <View style={[styles.remindIc, { backgroundColor: c.hl }]}><Icon name="bell" color={c.hlInk} size={22} /></View>
+              <View style={{ flex: 1, gap: 8 }}>
+                <Text style={[styles.remindH, { color: c.ink }]}>Never miss a 5% quarter</Text>
+                <Text style={[styles.remindP, { color: c.muted }]}>
+                  {quarterly.short} {quarterly.rotating ? 'needs activating' : 'needs its categories picked'} each quarter. Lucro can remind you before the deadline.
+                </Text>
+                {remind === 'on' ? <View style={styles.savedRow}><Icon name="check" color={c.rate} size={18} strokeWidth={2.4} /><Text style={[styles.remindP, { color: c.rate }]}>Reminders on</Text></View>
+                  : remind === 'blocked' ? <Text style={[styles.remindP, { color: c.muted }]}>Notifications are off for Lucro. You can turn them on later in Profile.</Text>
+                  : <View style={{ alignSelf: 'flex-start' }}><Button kind="lime" title="Turn on reminders" onPress={turnOn} /></View>}
+              </View>
+            </View>
+          ) : null}
         </ScrollView>
         <View style={{ paddingHorizontal: GUTTER, paddingBottom: insets.bottom + 8 }}>
           <Button title={sel.length ? 'Start earning' : 'Explore Lucro'} onPress={finish} />
@@ -308,5 +331,11 @@ const styles = StyleSheet.create({
   obName: { fontFamily: fonts.semibold, fontSize: 13, alignSelf: 'stretch' },
   check: { position: 'absolute', top: 4, right: 4, width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   doneIc: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', marginTop: 12, marginBottom: 18 },
-  rate: { fontFamily: fonts.display, fontSize: 24 },
+  rate: { fontFamily: fonts.display, fontSize: 22, minWidth: 52, textAlign: 'right' },
+  cheatRight: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  savedRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  remindCard: { flexDirection: 'row', gap: 12, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, padding: 14, marginTop: 18 },
+  remindIc: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  remindH: { fontFamily: fonts.bold, fontSize: 16 },
+  remindP: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20 },
 });
