@@ -59,7 +59,7 @@ export default function RootLayout() {
           <Stack.Protected guard={onboarded}>
             <Stack.Screen name="(tabs)" />
             {/* profile and notifications are stacks of their own (subpages push inside the sheet) */}
-            {['answer', 'card/[id]', 'add', 'notifications', 'display', 'report', 'profile'].map(name => (
+            {['answer', 'card/[id]', 'add', 'notifications', 'display', 'report', 'profile', 'bonuses'].map(name => (
               <Stack.Screen key={name} name={name} options={sheet} />
             ))}
           </Stack.Protected>

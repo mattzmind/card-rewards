@@ -55,6 +55,7 @@ import Onboarding from '../onboarding';
 import Privacy from '../profile/privacy';
 import Profile from '../profile';
 import Report from '../report';
+import Bonuses from '../bonuses';
 import { WelcomeOverlay } from '../../ui/welcome';
 
 const st = () => useApp.getState().state;
@@ -133,6 +134,18 @@ test('Wallet shows the summary, toolbar and cards', async () => {
   expect(screen.getByText(/ bonuses$/)).toBeTruthy();
   expect(screen.getByText(/^Tip: .+ earns /)).toBeTruthy();
   expect(screen.queryByText('TOP RATE')).toBeNull();
+});
+
+test('Wallet shows a slim bonuses chip that opens the Quarterly bonuses screen with a tile per card', async () => {
+  const { router } = jest.requireMock('expo-router');
+  await render(<Wallet />);
+  await fireEvent.press(screen.getByText(/ bonuses$/));
+  expect(router.push).toHaveBeenCalledWith('/bonuses');
+  await render(<Bonuses />);
+  expect(screen.getByText('Quarterly bonuses')).toBeTruthy();
+  expect(screen.getByText(/days? left/)).toBeTruthy();
+  expect(screen.getByText('This quarter')).toBeTruthy();
+  expect(screen.getAllByText(/Chase Freedom Flex/).length).toBeGreaterThan(0);
 });
 
 test('Wallet hides the % pills when "Show reward rates on cards" is off in Profile', async () => {
