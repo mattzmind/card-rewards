@@ -6,7 +6,7 @@ import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import * as StoreReview from 'expo-store-review';
 import { useState } from 'react';
-import { Linking, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Linking, Platform, Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 
 import { isoToDate, shortDate } from '@/core/dates';
 import { activeWallet, productOf } from '@/core/engine';
@@ -98,6 +98,13 @@ export default function Profile() {
       <List flat>
         <Row first icon="lock" title="Data & Privacy" onPress={() => go('/privacy')} right={chev(undefined, stale)}
           sub={backedUp ? `Last backup ${shortDate(backedUp)}` : 'No backup yet'} />
+      </List>
+
+      <Text style={[styles.sec, { color: c.ink }]}>Display</Text>
+      <List flat>
+        <Row first icon="tag" title="Show reward rates on cards" sub="The % pills on each card in your wallet"
+          right={<Switch value={pr.showPills !== false} onValueChange={v => { tap(); update(s => { s.profile.showPills = v; }); }}
+            trackColor={{ true: '#16a34a' }} accessibilityLabel="Show reward rates on cards" />} />
       </List>
 
       <Text style={[styles.sec, { color: c.ink }]}>Settings</Text>

@@ -133,6 +133,17 @@ test('Wallet shows the summary, toolbar and cards', async () => {
   expect(screen.queryByText('TOP RATE')).toBeNull();
 });
 
+test('Wallet hides the % pills when "Show reward rates on cards" is off in Profile', async () => {
+  await render(<Profile />);
+  await fireEvent(screen.getByLabelText('Show reward rates on cards'), 'valueChange', false);
+  expect(st().profile.showPills).toBe(false);
+  await render(<Wallet />);
+  expect(screen.getByText('Amex Gold')).toBeTruthy();
+  expect(screen.queryByText(/grocery & dining/)).toBeNull(); // Amex Gold's pill (the random tip never says "&")
+  useApp.getState().update(s => { s.profile.showPills = true; });
+  expect((await screen.findAllByText(/grocery & dining/)).length).toBeGreaterThan(0);
+});
+
 test('Card details: mark the quarterly bonus activated, then save', async () => {
   const flex = st().wallet.find(w => w.product === 'chase_freedom_flex')!;
   params.id = flex.id;
@@ -236,7 +247,7 @@ test('Profile: name card, stats, sections in order, and change appearance', asyn
   expect(screen.getByText('Alex')).toBeTruthy();
   expect(screen.getByText('ANNUAL FEES')).toBeTruthy();
   expect(screen.getByText('No backup yet')).toBeTruthy();
-  const order = ['Your data', 'Settings', 'Support'].map(t => JSON.stringify(screen.toJSON()).indexOf(`"${t}"`));
+  const order = ['Your data', 'Display', 'Settings', 'Support'].map(t => JSON.stringify(screen.toJSON()).indexOf(`"${t}"`));
   expect(order).toEqual([...order].sort((a, b) => a - b));
   expect(screen.queryByText('Deadline reminders')).toBeNull();
   expect(screen.queryByText('Rate Lucro')).toBeNull(); // hidden until Lucro is in the stores

@@ -22,8 +22,9 @@ export function WalletRow({ w, showRate, showLast4, first }: { w: WalletCard; sh
   const p = productOf(ctx, w.product), name = dn(ctx, w);
   const needs = !w.inactive && tasksFor(ctx, w).length > 0;
   const sub = w.inactive ? deactivatedLabel(ctx, w) : (w.nickname && p) || !p ? (p ? `${brandOf(ctx, p.brand).name} ${p.name}` : 'Not in the catalog') : '';
-  const pills = !w.inactive && p ? bestFor(ctx, w) : [];
-  const caps = !w.inactive && p ? capsFor(ctx, w) : []; // bonuses marked as capped: shown greyed after the live pills
+  const pillsOn = !w.inactive && !!p && ctx.state.profile.showPills !== false; // Profile > Display
+  const pills = pillsOn ? bestFor(ctx, w) : [];
+  const caps = pillsOn ? capsFor(ctx, w) : []; // bonuses marked as capped: shown greyed after the live pills
   const close = () => ref.current?.close();
   /* A swipe must never count as a tap: ignore presses that moved, that happen while the row is
      being dragged, or while its actions are open (then a tap just closes them). */
