@@ -19,16 +19,29 @@ export function SectionTitle({ children, right }: { children: ReactNode; right?:
   );
 }
 
-/* flat: no box, just the rows and their dividers, for pages that are one plain surface (Profile, Data & Privacy,
-   Notification settings). Rows inside a flat list show a plain icon instead of one in a tinted square. */
-const FlatList = createContext(false);
-export function List({ children, style, flat = false }: { children: ReactNode; style?: ViewStyle; flat?: boolean }) {
-  const c = useColors();
+/* flat: no box, just the rows and their dividers, for a page that is one plain surface.
+   grouped: settings style (Profile, Data & Privacy, Notification settings): a rounded card on the page background,
+   plain icons, and dividers that start under the titles. Pair it with GroupLabel above and Footnote below.
+   Rows inside either show a plain icon instead of one in a tinted square. */
+type ListKind = 'box' | 'flat' | 'grouped';
+const ListKindCtx = createContext<ListKind>('box');
+export function List({ children, style, flat = false, grouped = false }: { children: ReactNode; style?: ViewStyle; flat?: boolean; grouped?: boolean }) {
+  const c = useColors(), kind: ListKind = grouped ? 'grouped' : flat ? 'flat' : 'box';
   return (
-    <FlatList.Provider value={flat}>
-      <View style={[flat ? null : [styles.list, { backgroundColor: c.surface, borderColor: c.line }], style]}>{children}</View>
-    </FlatList.Provider>
+    <ListKindCtx.Provider value={kind}>
+      <View style={[kind === 'box' ? [styles.list, { backgroundColor: c.surface, borderColor: c.line }] : kind === 'grouped' ? [styles.group, { backgroundColor: c.surface }] : null, style]}>{children}</View>
+    </ListKindCtx.Provider>
   );
+}
+/* Small muted label above a grouped list ("Your data", "Appearance") */
+export function GroupLabel({ children }: { children: ReactNode }) {
+  const c = useColors();
+  return <Text style={[styles.groupLabel, { color: c.muted }]} accessibilityRole="header">{children}</Text>;
+}
+/* Small muted note under a grouped list */
+export function Footnote({ children }: { children: ReactNode }) {
+  const c = useColors();
+  return <Text style={[styles.footnote, { color: c.muted }]}>{children}</Text>;
 }
 
 /* Icon at the start of a settings row: no background, one color, one size, same width so titles line up */
@@ -39,14 +52,15 @@ export function RowIcon({ name, danger }: { name: string; danger?: boolean }) {
 
 export function Row({ icon, title, sub, right, onPress, first, left, danger }:
   { icon?: string; title: string; sub?: string; right?: ReactNode; onPress?: () => void; first?: boolean; left?: ReactNode; danger?: boolean }) {
-  const c = useColors(), flat = useContext(FlatList);
+  const c = useColors(), kind = useContext(ListKindCtx), grouped = kind === 'grouped';
   return (
     <Pressable onPress={onPress} disabled={!onPress}
-      style={[styles.row, !first && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line }]}>
-      {left ?? (!icon ? null : flat ? <RowIcon name={icon} danger={danger} />
+      style={[styles.row, grouped && styles.rowGrouped, !first && !grouped && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line }]}>
+      {!first && grouped ? <View style={[styles.inset, { left: icon || left ? 56 : 16, backgroundColor: c.line }]} /> : null}
+      {left ?? (!icon ? null : kind !== 'box' ? <RowIcon name={icon} danger={danger} />
         : <View style={[styles.rowIc, { backgroundColor: c.surface2 }]}><Icon name={icon} color={danger ? c.danger : c.accent} /></View>)}
       <View style={styles.rowMain}>
-        <Text style={[styles.rowTitle, { color: danger ? c.danger : c.ink }]} numberOfLines={2}>{title}</Text>
+        <Text style={[styles.rowTitle, grouped && styles.rowTitleGrouped, { color: danger ? c.danger : c.ink }]} numberOfLines={2}>{title}</Text>
         {sub ? <Text style={[styles.rowSub, { color: c.muted }]} numberOfLines={2}>{sub}</Text> : null}
       </View>
       {right ?? (onPress ? <Icon name="chevR" color={c.muted} size={18} /> : null)}
@@ -90,13 +104,18 @@ export function CloseButton({ onPress, label = 'Close' }: { onPress: () => void;
   );
 }
 
-/* Top of a sheet: optional left content (e.g. a Back link), X on the right. Put it as the FIRST child of the
-   sheet's root ScrollView with stickyHeaderIndices={[0]}: it stays pinned while the content scrolls under it.
+/* Top of a sheet: optional left content (e.g. a Back link) or a centered title, X on the right. Put it as the FIRST
+   child of the sheet's root ScrollView with stickyHeaderIndices={[0]}: it stays pinned while the content scrolls under it.
    Keep the ScrollView as the sheet's root. iOS form sheets don't give a wrapper View a height, so a
    View > [bar, ScrollView] layout either overlaps the bar or collapses the ScrollView to nothing. */
-export function SheetBar({ onClose, left, bg }: { onClose: () => void; left?: ReactNode; bg?: string }) {
+export function SheetBar({ onClose, left, bg, title }: { onClose: () => void; left?: ReactNode; bg?: string; title?: string }) {
   const c = useColors();
-  return <View style={[styles.bar, { backgroundColor: bg || c.bg }]}><View style={{ flex: 1 }}>{left}</View><CloseButton onPress={onClose} /></View>;
+  return (
+    <View style={[styles.bar, { backgroundColor: bg || c.bg }]}>
+      {title ? <Text style={[styles.barTitle, { color: c.ink }]} accessibilityRole="header" numberOfLines={1} pointerEvents="none">{title}</Text> : null}
+      <View style={{ flex: 1 }}>{left}</View><CloseButton onPress={onClose} />
+    </View>
+  );
 }
 
 /* Last 4 digits: digits only, standard iOS field behavior. The system clear button (circled ✕ while editing)
@@ -132,7 +151,14 @@ const styles = StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: -GUTTER, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 8 },
   secHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 28, marginBottom: 12, marginHorizontal: 2 },
   secTitle: { fontFamily: fonts.display, fontSize: 22, letterSpacing: -0.3 },
+  barTitle: { position: 'absolute', left: 76, right: 76, top: 12, lineHeight: 44, textAlign: 'center', fontFamily: fonts.display, fontSize: 18 }, // level with the X
   list: { borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
+  group: { borderRadius: 22, overflow: 'hidden' },
+  groupLabel: { fontFamily: fonts.medium, fontSize: 15, marginTop: 26, marginBottom: 8, marginHorizontal: 16 },
+  footnote: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, marginTop: 8, marginHorizontal: 16 },
+  rowGrouped: { paddingHorizontal: 16, minHeight: 58 },
+  rowTitleGrouped: { fontFamily: fonts.medium, fontSize: 16.5 },
+  inset: { position: 'absolute', top: 0, right: 16, height: StyleSheet.hairlineWidth },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, paddingHorizontal: 14, minHeight: 56 },
   rowIc: { width: 38, height: 38, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   /* Placeholders use the field's font, so an empty field drops to regular weight: "0000" stays soft, typed digits stay bold */

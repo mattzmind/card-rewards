@@ -249,7 +249,7 @@ test('Profile: name card, stats, sections in order, and change appearance', asyn
   expect(screen.getByText('Alex')).toBeTruthy();
   expect(screen.getByText('ANNUAL FEES')).toBeTruthy();
   expect(screen.getByText('No backup yet')).toBeTruthy();
-  const order = ['Your data', 'Display', 'Settings', 'Support'].map(t => JSON.stringify(screen.toJSON()).indexOf(`"${t}"`));
+  const order = ['Your data', 'App', 'Display', 'Support', 'Appearance', 'Terms of Use'].map(t => JSON.stringify(screen.toJSON()).indexOf(`"${t}"`));
   expect(order).toEqual([...order].sort((a, b) => a - b));
   expect(screen.queryByText('Deadline reminders')).toBeNull();
   expect(screen.queryByText('Rate Lucro')).toBeNull(); // hidden until Lucro is in the stores
