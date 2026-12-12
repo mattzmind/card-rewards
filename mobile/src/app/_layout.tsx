@@ -46,7 +46,9 @@ export default function RootLayout() {
   }, []);
   if (!loaded) return null;
 
-  const sheet = { presentation: 'formSheet' as const, sheetGrabberVisible: true, sheetAllowedDetents: [0.92], sheetCornerRadius: 24, contentStyle: { backgroundColor: c.bg } };
+  /* Standard iOS modal (full-height page sheet, swipe down to close). A shorter custom-height formSheet is drawn as
+     floating Liquid Glass on iOS 26, which lights up faintly wherever you tap. */
+  const sheet = { presentation: 'modal' as const, contentStyle: { backgroundColor: c.bg } };
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
   const theme = { ...base, colors: { ...base.colors, background: c.bg, card: c.surface, text: c.ink, border: c.line, primary: c.accent } };
   return (
