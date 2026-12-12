@@ -1,157 +1,140 @@
-/* Notifications (bell): quarterly activations, picks to confirm or choose, caps reached.
-   The gear (top left) opens Notification settings. */
+/* Notifications (bell): one list, soonest due first. Each row: a colored icon for the kind, a bold title, one line
+   of detail, and on the right how long is left (amber within a week) with an unread dot until it's opened.
+   Tap a row to open what it's about (the Quarterly bonuses screen, or the card); swipe left to dismiss an
+   activation or undo a cap. The gear opens Notification settings in this sheet; Mark all read clears the dots. */
 import { router } from 'expo-router';
+import { useRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 
-import { isoToDate, shortDate } from '@/core/dates';
-import { type Task, activeWallet, allTasks, dn } from '@/core/engine';
-import type { WalletCard } from '@/core/types';
-import { capLabel } from '@/core/wallet';
-import { confirmSame, dismissTask, finishAct, startAct, undoCap } from '@/store/actions';
-import { useCtx } from '@/store/app';
+import { type Notice, daysUntil, inbox } from '@/core/inbox';
+import { shortDate } from '@/core/dates';
+import { dismissTask, undoCap } from '@/store/actions';
+import { useApp, useCtx } from '@/store/app';
 import { enableReminders } from '@/store/reminders';
-import { openBank as openBankFor } from '@/ui/links';
-import { toast } from '@/ui/toast';
-import { CardArt } from '@/ui/card-art';
 import { Icon } from '@/ui/icon';
-import { tap } from '@/ui/parts';
+import { CloseButton, tap } from '@/ui/parts';
 import { GUTTER, fonts, useColors } from '@/ui/theme';
+import { toast } from '@/ui/toast';
 
 type C = ReturnType<typeof useColors>;
-const KIND: Record<string, [string, 'warn' | 'info' | 'accent']> = { activate: ['bolt', 'warn'], confirm: ['refresh', 'accent'], pick: ['list', 'info'] };
+/* Solid icon squares, one color per kind (white glyph) */
+const KIND: Record<Notice['kind'], { icon: string; bg: string }> = {
+  activate: { icon: 'bolt', bg: '#f59e0b' }, confirm: { icon: 'refresh', bg: '#14b8a6' },
+  pick: { icon: 'list', bg: '#3b82f6' }, cap: { icon: 'gauge', bg: '#8b5cf6' },
+};
+const UNREAD = '#f43f5e';
 
 export default function Notifications() {
-  const c = useColors(), ctx = useCtx();
-  const tasks = allTasks(ctx), { TODAY } = ctx.clock;
-  const caps: { w: WalletCard; k: string; u: string }[] = [];
-  activeWallet(ctx).forEach(w => Object.entries(w.capped || {}).forEach(([k, u]) => { if (u >= TODAY) caps.push({ w, k, u }); }));
-  const openCard = (id: string) => router.push({ pathname: '/card/[id]', params: { id } });
-  const openBank = (w: WalletCard) => openBankFor(ctx, w);
-
-  const chip = (w: WalletCard) => (
-    <View style={styles.chip}><CardArt product={w.product} width={34} /><Text style={[styles.chipText, { color: c.ink }]}>{dn(ctx, w)}{w.last4 ? `  ••${w.last4}` : ''}</Text></View>
-  );
-  const buttons = (x: Task & { w: WalletCard }) => {
-    const id = x.w.id;
-    if (x.kind === 'activate') {
-      if (x.key && x.w.pending === x.key) return <><Btn c={c} title="Yes, done" onPress={() => finishAct(id, x.q!, true)} /><Btn c={c} alt title="Not yet" onPress={() => finishAct(id, x.q!, false)} /></>;
-      return <><Btn c={c} title="Activate now" onPress={() => { startAct(id, x.key!); openBank(x.w); }} /><Btn c={c} alt title="Dismiss" onPress={() => dismissTask(id, x.key!)} /></>;
-    }
-    if (x.kind === 'confirm') return <><Btn c={c} title="Keep same" onPress={() => confirmSame(id)} /><Btn c={c} alt title="Change" onPress={() => { openBank(x.w); openCard(id); }} /></>;
-    return <Btn c={c} title="Choose" onPress={() => openCard(id)} />;
+  const c = useColors(), ctx = useCtx(), update = useApp(s => s.update);
+  const list = inbox(ctx), seen = new Set(ctx.state.seen || []);
+  const anyUnread = list.some(n => !seen.has(n.id));
+  const markRead = (id: string) => update(s => { if (!(s.seen || []).includes(id)) s.seen = [...(s.seen || []), id]; });
+  const markAll = () => { tap(); update(s => { s.seen = list.map(n => n.id); }); }; // only current ids, so the list never grows
+  const open = (n: Notice) => {
+    tap(); markRead(n.id);
+    if (n.kind === 'activate' || n.kind === 'confirm') router.push('/bonuses');
+    else router.push({ pathname: '/card/[id]', params: { id: n.w.id } });
   };
 
-  const empty = !tasks.length && !caps.length;
   return (
-    <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={styles.wrap}>
-      <View style={styles.head}>
+    <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={styles.wrap} stickyHeaderIndices={[0]}>
+      <View style={[styles.head, { backgroundColor: c.bg }]}>
         <Pressable onPress={() => { tap(); router.push('/notifications/settings'); }} accessibilityLabel="Notification settings"
           style={[styles.round, { backgroundColor: c.surface, borderColor: c.line }]}><Icon name="gear" color={c.ink} size={20} /></Pressable>
-        <Text style={[styles.title, { color: c.ink }]}>Notifications</Text>
-        <Pressable onPress={() => router.back()} accessibilityLabel="Close" style={[styles.round, { backgroundColor: c.surface, borderColor: c.line }]}><Icon name="x" color={c.ink} size={20} /></Pressable>
+        <Text style={[styles.title, { color: c.ink }]} accessibilityRole="header">Notifications</Text>
+        <CloseButton onPress={() => router.back()} />
       </View>
 
-      {tasks.length && !ctx.state.profile.reminders ? (
+      {list.length && !ctx.state.profile.reminders ? (
         <Pressable onPress={async () => { tap(); if (await enableReminders()) toast("Reminders on. We'll give you a heads-up before deadlines."); else router.push('/notifications/settings'); }}
-          style={[styles.remind, { backgroundColor: c.surface, borderColor: c.line }]}>
+          style={[styles.remind, { backgroundColor: c.surface }]}>
           <View style={[styles.ic, { backgroundColor: c.hl }]}><Icon name="bell" color={c.hlInk} size={22} /></View>
           <View style={{ flex: 1 }}>
-            <Text style={[styles.cTitle, { color: c.ink }]}>Remind me before deadlines</Text>
-            <Text style={[styles.cBody, { color: c.muted }]}>Get a heads-up a week and a day before a bonus or pick is due.</Text>
+            <Text style={[styles.rTitle, { color: c.ink }]}>Remind me before deadlines</Text>
+            <Text style={[styles.rBody, { color: c.muted }]}>Get a heads-up a week and a day before a bonus or pick is due.</Text>
           </View>
           <Icon name="chevR" color={c.muted} size={18} />
         </Pressable>
       ) : null}
 
-      {tasks.length ? (
+      {list.length ? (
         <>
-          <Sec c={c} title="Action needed" n={tasks.length} />
-          {tasks.map(x => {
-            const [icon, tone] = KIND[x.kind] || KIND.pick, pending = !!x.key && x.w.pending === x.key;
-            return (
-              <Card key={x.w.id + (x.key || x.text)} c={c} icon={icon} tone={tone} dot
-                title={pending ? 'Did you activate it?' : x.text} body={pending ? x.text.replace(/^Activate /, '') : x.sub}>
-                {chip(x.w)}<View style={styles.actions}>{buttons(x)}</View>
-              </Card>
-            );
-          })}
+          <View style={styles.toolbar}>
+            <Text style={[styles.count, { color: c.muted }]}>{list.length} notification{list.length === 1 ? '' : 's'}</Text>
+            {anyUnread ? <Pressable onPress={markAll} hitSlop={10} accessibilityRole="button"><Text style={[styles.markAll, { color: c.accent }]}>Mark all read</Text></Pressable> : null}
+          </View>
+          <View>
+            {list.map((n, i) => <NoticeRow key={n.id} c={c} n={n} first={i === 0} unread={!seen.has(n.id)} onPress={() => open(n)}
+              right={n.due ? daysUntil(ctx, n.due) : null} />)}
+          </View>
         </>
-      ) : null}
-
-      {caps.length ? (
-        <>
-          <Sec c={c} title="Spending caps reached" />
-          {caps.map(x => (
-            <Card key={x.w.id + x.k} c={c} icon="gauge" tone="info" title={capLabel(ctx, x.w, x.k)}
-              body={`Skipped until ${shortDate(new Date(isoToDate(x.u).getTime() + 864e5))}, when the bonus resets.`}>
-              {chip(x.w)}<View style={styles.actions}><Btn c={c} alt title="Not capped yet" onPress={() => undoCap(x.w.id, x.k)} /></View>
-            </Card>
-          ))}
-        </>
-      ) : null}
-
-      {empty ? (
+      ) : (
         <View style={styles.empty}>
           <View style={[styles.emptyIc, { backgroundColor: c.hl }]}><Icon name="check" color={c.hlInk} size={30} strokeWidth={2.4} /></View>
           <Text style={[styles.emptyH, { color: c.ink }]}>You’re all caught up</Text>
           <Text style={[styles.emptyP, { color: c.muted }]}>Quarterly activations, category picks and spending caps will show up here.</Text>
         </View>
-      ) : null}
+      )}
     </ScrollView>
   );
 }
 
-function Sec({ c, title, n }: { c: C; title: string; n?: number }) {
-  return (
-    <View style={styles.sec}>
-      <Text style={[styles.secText, { color: c.ink }]}>{title}</Text>
-      {n ? <View style={[styles.count, { backgroundColor: c.warnBg }]}><Text style={[styles.countText, { color: c.warn }]}>{n}</Text></View> : null}
-    </View>
-  );
-}
-function Card({ c, icon, tone, title, body, dot, children }: { c: C; icon: string; tone: 'warn' | 'info' | 'accent' | 'muted'; title: string; body?: string; dot?: boolean; children?: React.ReactNode }) {
-  const bg = tone === 'warn' ? c.warnBg : tone === 'info' ? c.infoBg : tone === 'accent' ? c.surface2 : c.surface2;
-  const fg = tone === 'warn' ? c.warn : tone === 'info' ? c.info : tone === 'accent' ? c.accent : c.muted;
-  return (
-    <View style={[styles.card, { backgroundColor: c.surface }]}>
-      <View style={[styles.ic, { backgroundColor: bg }]}><Icon name={icon} color={fg} size={22} /></View>
+function NoticeRow({ c, n, first, unread, onPress, right }: { c: C; n: Notice; first: boolean; unread: boolean; onPress: () => void; right: { n: number; label: string } | null }) {
+  const ref = useRef<SwipeableMethods>(null), k = KIND[n.kind];
+  /* Swipe left: Dismiss an activation reminder, or "Not capped" to undo a cap */
+  const action = n.kind === 'activate' && n.key && !n.pending ? { label: 'Dismiss', run: () => dismissTask(n.w.id, n.key!) }
+    : n.kind === 'cap' && n.key ? { label: 'Not capped', run: () => undoCap(n.w.id, n.key!) } : null;
+  const row = (
+    <Pressable onPress={onPress} accessibilityLabel={`${unread ? 'Unread. ' : ''}${n.title}. ${n.body}${right ? `. ${right.label} left` : ''}`}
+      style={[styles.row, { backgroundColor: c.bg }, !first && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line }]}>
+      <View style={[styles.kind, { backgroundColor: k.bg }]}><Icon name={k.icon} color="#fff" size={22} strokeWidth={2.2} /></View>
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={[styles.cTitle, { color: c.ink }]}>{title}</Text>
-        {body ? <Text style={[styles.cBody, { color: c.muted }]}>{body}</Text> : null}
-        {children}
+        <Text style={[styles.nTitle, { color: c.ink }]} numberOfLines={2}>{n.title}</Text>
+        <Text style={[styles.nBody, { color: c.muted }]} numberOfLines={3}>{n.body}</Text>
       </View>
-      {dot ? <View style={[styles.dot, { backgroundColor: c.warn }]} /> : null}
-    </View>
-  );
-}
-function Btn({ c, title, onPress, alt }: { c: C; title: string; onPress: () => void; alt?: boolean }) {
-  return (
-    <Pressable onPress={() => { tap(); onPress(); }} style={[styles.btn, { backgroundColor: alt ? c.surface2 : c.primary }]}>
-      <Text style={[styles.btnText, { color: alt ? c.ink : c.onPrimary }]}>{title}</Text>
+      <View style={styles.side}>
+        {right ? <Text style={[styles.when, { color: right.n <= 7 ? c.warn : c.muted }]}>{right.label}</Text>
+          : n.resets ? <Text style={[styles.when, { color: c.muted }]}>{shortDate(n.resets)}</Text> : <Text style={styles.when}> </Text>}
+        {unread ? <View style={[styles.dot, { backgroundColor: UNREAD }]} /> : null}
+      </View>
     </Pressable>
+  );
+  if (!action) return row;
+  return (
+    <Swipeable ref={ref} friction={1.6} rightThreshold={50} overshootRight={false}
+      renderRightActions={() => (
+        <Pressable onPress={() => { tap(); ref.current?.close(); action.run(); }} style={[styles.swipe, { backgroundColor: n.kind === 'cap' ? '#0f766e' : '#b7791f' }]}
+          accessibilityLabel={`${action.label}: ${n.title}`}>
+          <Text style={styles.swipeText}>{action.label}</Text>
+        </Pressable>
+      )}>
+      {row}
+    </Swipeable>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { paddingHorizontal: GUTTER, paddingTop: 22, paddingBottom: 48 },
-  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  wrap: { paddingHorizontal: GUTTER, paddingBottom: 48 },
+  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 12, paddingBottom: 8, marginHorizontal: -GUTTER, paddingHorizontal: 16 },
   round: { width: 44, height: 44, borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
-  title: { fontFamily: fonts.display, fontSize: 20 },
-  sec: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 22, marginBottom: 10, marginHorizontal: 4 },
-  secText: { fontFamily: fonts.display, fontSize: 18 },
-  count: { minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 7, alignItems: 'center', justifyContent: 'center' },
-  countText: { fontFamily: fonts.bold, fontSize: 13 },
-  remind: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 20, borderWidth: StyleSheet.hairlineWidth, marginTop: 18 },
-  card: { flexDirection: 'row', gap: 12, padding: 14, borderRadius: 20, marginBottom: 10 },
+  title: { fontFamily: fonts.display, fontSize: 18 },
+  remind: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 20, marginTop: 10 },
   ic: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  cTitle: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 21 },
-  cBody: { fontFamily: fonts.body, fontSize: 14, marginTop: 3 },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },
-  chipText: { fontFamily: fonts.semibold, fontSize: 13 },
-  actions: { flexDirection: 'row', gap: 8, marginTop: 12 },
-  btn: { flex: 1, minHeight: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
-  btnText: { fontFamily: fonts.semibold, fontSize: 14 },
-  dot: { position: 'absolute', top: 16, right: 14, width: 9, height: 9, borderRadius: 5 },
+  rTitle: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 21 },
+  rBody: { fontFamily: fonts.body, fontSize: 14, marginTop: 3 },
+  toolbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 18, marginBottom: 4, minHeight: 32 },
+  count: { fontFamily: fonts.medium, fontSize: 14 },
+  markAll: { fontFamily: fonts.semibold, fontSize: 15 },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: 14, paddingVertical: 16 },
+  kind: { width: 46, height: 46, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  nTitle: { fontFamily: fonts.bold, fontSize: 16.5, lineHeight: 22 },
+  nBody: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 20, marginTop: 3 },
+  side: { alignItems: 'flex-end', gap: 12, minWidth: 56 },
+  when: { fontFamily: fonts.medium, fontSize: 14 },
+  dot: { width: 12, height: 12, borderRadius: 6 },
+  swipe: { width: 104, alignItems: 'center', justifyContent: 'center' },
+  swipeText: { fontFamily: fonts.semibold, fontSize: 14, color: '#fff' },
   empty: { alignItems: 'center', paddingVertical: 60, paddingHorizontal: 20 },
   emptyIc: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
   emptyH: { fontFamily: fonts.display, fontSize: 22, marginBottom: 6 },

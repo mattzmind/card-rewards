@@ -2,7 +2,7 @@
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { allTasks } from '@/core/engine';
+import { unread } from '@/core/inbox';
 import { myName, useApp, useCtx } from '@/store/app';
 
 import { Icon } from './icon';
@@ -28,10 +28,10 @@ export function Avatar({ size = 44, bg }: { size?: number; bg?: string }) {
 }
 
 export function HeaderButtons({ extra }: { extra?: React.ReactNode }) {
-  const c = useColors(), n = allTasks(useCtx()).length;
+  const c = useColors(), n = unread(useCtx()); // unread notices, like any inbox
   return (
     <View style={styles.row}>
-      <Pressable onPress={() => { tap(); router.push('/notifications'); }} accessibilityLabel={`Notifications${n ? `, ${n} need attention` : ''}`}
+      <Pressable onPress={() => { tap(); router.push('/notifications'); }} accessibilityLabel={`Notifications${n ? `, ${n} unread` : ''}`}
         style={[styles.bell, { backgroundColor: c.surface }]}>
         <Icon name="bell" color={c.ink} size={22} />
         {n ? <View style={[styles.badge, { backgroundColor: c.badge }]}><Text style={[styles.badgeText, { color: c.onBadge }]}>{n}</Text></View> : null}

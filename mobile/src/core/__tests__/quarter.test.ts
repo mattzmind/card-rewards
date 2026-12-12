@@ -5,6 +5,7 @@ import { makeClock } from '../dates';
 import { type Ctx, normalize } from '../engine';
 import type { AppState, Catalog, WalletCard } from '../types';
 import { catById } from '../cats';
+import { daysUntil, inbox, unread } from '../inbox';
 import { rank } from '../engine';
 import { bestFor, capBonuses, capShort, cappedHere, capsFor, earnCats, quickPicks, pastBonuses, quarterRows, rateTiers, walletTip } from '../wallet';
 
@@ -67,6 +68,18 @@ test('quickPicks: favorites, then most used, then popular defaults; no duplicate
   const p = quickPicks(ctx);
   expect(p.map(x => x.s ? 's:' + x.s : x.c)).toEqual(['drugstore', 's:costco', 'gas', 'streaming', 'grocery', 'dining']);
   expect(quickPicks(ctx, 3).length).toBe(3);
+});
+
+test('inbox: soonest due first, undated to-dos next, caps last; unread until seen', () => {
+  const flex = card('w1', 'chase_freedom_flex'), disc = card('w2', 'discover_it_cash_back');
+  const bcp = { ...card('w3', 'amex_blue_cash_preferred'), capped: { r0: '2026-12-31' } };
+  const ctx = ctxAt('2026-12-05T12:00:00', [disc, flex, bcp]);
+  const list = inbox(ctx);
+  expect(list.map(n => [n.w.id, n.kind])).toEqual([['w1', 'activate'], ['w2', 'activate'], ['w3', 'cap']]); // Flex due Dec 14, Discover Dec 31
+  expect(daysUntil(ctx, list[0].due!)).toEqual({ n: 9, label: '9 days' });
+  expect(list[2].resets!.toDateString()).toBe(new Date(2027, 0, 1).toDateString());
+  expect(unread(ctx)).toBe(3);
+  expect(unread({ ...ctx, state: { ...ctx.state, seen: [list[0].id, list[2].id] } })).toBe(1);
 });
 
 test('cards without quarterly bonuses and deactivated cards get no row', () => {

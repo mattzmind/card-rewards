@@ -118,6 +118,7 @@ export interface AppState {
   profile: Profile;
   onboarded?: boolean;
   welcome?: boolean;     // set when onboarding finishes; the welcome animation plays once and clears it
+  seen?: string[];       // notification ids already opened (no unread dot); see core/inbox.ts
   backedUp?: string;
   view?: WalletView;
   dragTipSeen?: boolean;

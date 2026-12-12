@@ -248,6 +248,18 @@ test('Notifications render', async () => {
   expect(screen.getByText('Notifications')).toBeTruthy();
 });
 
+test('Notifications: tapping a notice marks it read and opens it; Mark all read clears the rest', async () => {
+  const { router } = jest.requireMock('expo-router');
+  await render(<Notifications />);
+  const row = screen.getByLabelText(/^Unread\. Activate Q\d \d{4} bonus\. Chase Freedom Flex/);
+  await fireEvent.press(row);
+  expect(router.push).toHaveBeenCalledWith('/bonuses');
+  expect(st().seen?.length).toBe(1);
+  await render(<Notifications />);
+  if (screen.queryByText('Mark all read')) await fireEvent.press(screen.getByText('Mark all read'));
+  expect(screen.queryAllByLabelText(/^Unread\./)).toHaveLength(0);
+});
+
 test('Profile invites a guest to add a name', async () => {
   useApp.getState().update(s => { s.profile.name = ''; });
   await render(<Profile />);
