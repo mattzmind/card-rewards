@@ -7,6 +7,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { catById } from '@/core/cats';
 import { isoToDate, qLabel, shortDate } from '@/core/dates';
 import { type Result, capWord, dn, fmtRate, networkHidden, rank } from '@/core/engine';
+import { capShort, cappedHere } from '@/core/wallet';
 import { markCap } from '@/store/actions';
 import { useApp, useCtx } from '@/store/app';
 import { CardArt } from '@/ui/card-art';
@@ -84,6 +85,10 @@ export default function Answer() {
   b.extras.forEach(e => pills.push({ text: `Includes ${(e.label || 'promo').split(' (')[0]}` }));
   if (b.apr) pills.push({ text: `0% APR until ${shortDate(isoToDate(b.apr))}` });
   if (store && (store as { note?: string }).note) pills.push({ text: (store as { note?: string }).note!, kind: 'info' });
+  /* A bonus marked as capped is skipped, so the card is ranked on its post-cap rate; say so */
+  const capped = (x: Result) => { const k = cappedHere(ctx, x.w, cat, store); return k ? capShort(k) : ''; };
+  const bCap = capped(b);
+  if (bCap) pills.push({ text: `Cap reached on ${bCap}`, kind: 'warn' });
   const special = r.filter(x => x.special && x.special.rate > b.rate).sort((a, z) => z.special!.rate - a.special!.rate).slice(0, 4);
   const others = r.slice(1, 4).map(x => `${dn(ctx, x.w)} ${fmtRate(x.rate)}%`).join(', ');
   const [d1, d2, d3] = dollars(b);
@@ -94,7 +99,7 @@ export default function Answer() {
     <Row key={x.w.id + (specialRow ? 's' : '')} first={i === 0} onPress={() => openCard(x.w.id)}
       left={specialRow ? undefined : <CardArt product={x.w.product} width={44} />}
       title={dn(ctx, x.w) + (x.w.last4 ? ` ••${x.w.last4}` : '')}
-      sub={specialRow ? x.special!.cond : x.label + (x.flags.length ? ' · needs update' : '')}
+      sub={specialRow ? x.special!.cond : x.label + (x.flags.length ? ' · needs update' : '') + (capped(x) ? ` · ${capped(x)} capped` : '')}
       right={<Text style={[styles.altRate, { color: c.rate }]}>{fmtRate(specialRow ? x.special!.rate : x.rate)}%</Text>} />
   );
 

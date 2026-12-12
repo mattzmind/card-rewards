@@ -7,7 +7,7 @@ import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/R
 
 import { brandOf, dn, fmtRate, netLabel, netOf, productOf, tasksFor } from '@/core/engine';
 import type { WalletCard } from '@/core/types';
-import { bestFor, deactivatedLabel, topRate } from '@/core/wallet';
+import { bestFor, capShort, capsFor, deactivatedLabel, topRate } from '@/core/wallet';
 import { removeCards, setInactive, togglePin } from '@/store/actions';
 import { useCtx } from '@/store/app';
 
@@ -23,6 +23,7 @@ export function WalletRow({ w, showRate, showLast4, first }: { w: WalletCard; sh
   const needs = !w.inactive && tasksFor(ctx, w).length > 0;
   const sub = w.inactive ? deactivatedLabel(ctx, w) : (w.nickname && p) || !p ? (p ? `${brandOf(ctx, p.brand).name} ${p.name}` : 'Not in the catalog') : '';
   const pills = !w.inactive && p ? bestFor(ctx, w) : [];
+  const caps = !w.inactive && p ? capsFor(ctx, w) : []; // bonuses marked as capped: shown greyed after the live pills
   const close = () => ref.current?.close();
   /* A swipe must never count as a tap: ignore presses that moved, that happen while the row is
      being dragged, or while its actions are open (then a tap just closes them). */
@@ -68,11 +69,16 @@ export function WalletRow({ w, showRate, showLast4, first }: { w: WalletCard; sh
             {needs ? <View style={[styles.dot, { backgroundColor: c.warn }]} accessibilityLabel="needs an update" /> : null}
           </View>
           {sub ? <Text style={[styles.sub, { color: c.muted }]} numberOfLines={1}>{sub}</Text> : null}
-          {pills.length ? (
+          {pills.length || caps.length ? (
             <View style={styles.pills}>
               {pills.map(b => (
                 <View key={b.label} style={[styles.pill, { backgroundColor: b.warn ? c.warnBg : c.surface2 }]}>
                   <Text style={[styles.pillText, { color: b.warn ? c.warn : c.ink }]} numberOfLines={1}><Text style={{ fontFamily: fonts.bold }}>{b.rate}</Text> {b.label.replace(/\s*\([^)]*\)/g, '')}</Text>
+                </View>
+              ))}
+              {caps.map(b => (
+                <View key={b.key} style={[styles.pill, styles.capPill, { borderColor: c.line }]} accessibilityLabel={`${b.label}: cap reached`}>
+                  <Text style={[styles.pillText, { color: c.muted }]} numberOfLines={1}>{capShort(b)} · cap reached</Text>
                 </View>
               ))}
             </View>
@@ -103,6 +109,7 @@ const styles = StyleSheet.create({
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },
   pill: { borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3, maxWidth: '100%', flexShrink: 1 },
   pillText: { fontFamily: fonts.medium, fontSize: 14.5 },
+  capPill: { backgroundColor: 'transparent', borderWidth: StyleSheet.hairlineWidth },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 5 },
   last4: { fontFamily: fonts.body, fontSize: 15 },
   net: { fontFamily: fonts.bold, fontSize: 12.5, letterSpacing: 0.6, borderWidth: StyleSheet.hairlineWidth, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 1, overflow: 'hidden' },

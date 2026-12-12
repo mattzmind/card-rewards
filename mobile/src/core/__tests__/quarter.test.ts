@@ -4,7 +4,9 @@ import catalogJson from '../../../assets/catalog.json';
 import { makeClock } from '../dates';
 import { type Ctx, normalize } from '../engine';
 import type { AppState, Catalog, WalletCard } from '../types';
-import { bestFor, pastBonuses, quarterRows, rateTiers, walletTip } from '../wallet';
+import { catById } from '../cats';
+import { rank } from '../engine';
+import { bestFor, capBonuses, capShort, cappedHere, capsFor, pastBonuses, quarterRows, rateTiers, walletTip } from '../wallet';
 
 const catalog = catalogJson as unknown as Catalog;
 const card = (id: string, product: string, extra: Partial<WalletCard> = {}) => ({ ...normalize({ id, product } as WalletCard), ...extra });
@@ -30,6 +32,23 @@ test('past bonuses: earlier quarters this year, plus this quarter once activatio
   /* New year: last year's quarters drop off; Discover (activate before you spend) never shows as missed */
   expect(past('2027-01-05T12:00:00')).toEqual([]);
   expect(pastBonuses(ctxAt('2026-12-20T12:00:00', [card('w2', 'discover_it_cash_back')])).map(x => x.status)).not.toContain('missed');
+});
+
+test('caps: a marked bonus is greyed with its post-cap rate, ranks on that rate, and leaves other bonuses alone', () => {
+  const when = '2026-10-04T12:00:00', grocery = catById('grocery')!, streaming = catById('streaming')!;
+  const bcp = card('w1', 'amex_blue_cash_preferred'), gold = card('w2', 'amex_gold');
+  const sup = capBonuses(ctxAt(when, [bcp]), bcp).find(b => b.label === 'U.S. supermarkets')!;
+  expect([sup.rate, sup.after, sup.until]).toEqual([6, 1, undefined]);
+  expect(capShort(sup)).toBe('6% supermarkets');
+  const capped = { ...bcp, capped: { [sup.key]: '2026-12-31' } }, ctx = ctxAt(when, [capped, gold]);
+  expect(capsFor(ctx, capped).map(b => [b.label, b.until])).toEqual([['U.S. supermarkets', '2026-12-31']]);
+  expect(cappedHere(ctx, capped, grocery)?.key).toBe(sup.key);
+  expect(cappedHere(ctx, capped, streaming)).toBeNull(); // streaming 6% isn't capped
+  /* Never the top pick on its capped 6%: Amex Gold's 4x wins grocery; BCP still wins streaming */
+  expect(rank(ctx, grocery)[0].w.id).toBe('w2');
+  expect(rank(ctx, streaming)[0].w.id).toBe('w1');
+  /* The mark lapses after its date */
+  expect(capsFor(ctxAt('2027-01-02T12:00:00', [capped]), capped)).toEqual([]);
 });
 
 test('cards without quarterly bonuses and deactivated cards get no row', () => {

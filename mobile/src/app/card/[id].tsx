@@ -13,8 +13,8 @@ import { catName } from '@/core/cats';
 import { isoToDate, qLabel, shortDate } from '@/core/dates';
 import { brandOf, capWord, dn, fmtRate, netLabel, netOf, productOf, selLabels } from '@/core/engine';
 import type { ChoiceSlot, WalletCard } from '@/core/types';
-import { capLabel } from '@/core/wallet';
-import { confirmSame, removeCards, rename, saveSetup, setField, setInactive, undoCap } from '@/store/actions';
+import { type CapBonus, capBonuses } from '@/core/wallet';
+import { confirmSame, markCap, removeCards, rename, saveSetup, setField, setInactive, undoCap } from '@/store/actions';
 import { useCtx } from '@/store/app';
 import { CardArt } from '@/ui/card-art';
 import { CardSetupForm, type SetupDraft, draftComplete, draftDirty, draftOf, missingText, needsSetup } from '@/ui/card-setup';
@@ -87,16 +87,17 @@ export default function CardDetails() {
   const staleQ = qSlots.some(s => (w.sel[s.id]!.quarter || '') < PICK_Q);
   const savedNote = staleQ ? '' : slots.length && slots.every(s => w.sel[s.id]?.opts?.length) ? (qSlots.length ? `Saved for ${qLabel(PICK_Q)}` : 'Saved')
     : !slots.length && p.auto && w.autoFocus ? 'Saved' : '';
-  const tiers: { rate: number; t: string; s: string }[] = [];
-  (p.rules || []).forEach(r => tiers.push({ rate: r.rate, t: r.label, s: [r.cond, r.note].filter(Boolean).join(' · ') }));
-  (p.choice || []).forEach(s => { const l = selLabels(w, s); tiers.push({ rate: s.rate, t: `${s.label}: ${l.length ? l.join(', ') : 'not set'}${isDefaultSel(w, s) ? ' (default)' : ''}`, s: s.note || '' }); });
-  if (p.rotating) { const q = p.rotating.schedule[QK]; tiers.push({ rate: p.rotating.rate, t: `${qLabel(QK)}: ${q ? q.label : 'not announced yet'}`, s: (p.rotating.cap || '') + (q && !w.activated.includes(QK) ? ' · not activated' : '') }); }
-  if (p.auto) tiers.push({ rate: p.auto.rate, t: 'Your top category' + (w.autoFocus ? ` (expecting ${catName(w.autoFocus)})` : ''), s: p.auto.note || '' });
+  /* Each bonus that has a spending cap can be marked as reached right on its row */
+  const capOf = Object.fromEntries(capBonuses(ctx, w).map(b => [b.key, b]));
+  const tiers: { rate: number; t: string; s: string; cap?: CapBonus }[] = [];
+  (p.rules || []).forEach((r, i) => tiers.push({ rate: r.rate, t: r.label, s: [r.cond, r.note].filter(Boolean).join(' · '), cap: capOf['r' + i] }));
+  (p.choice || []).forEach(s => { const l = selLabels(w, s); tiers.push({ rate: s.rate, t: `${s.label}: ${l.length ? l.join(', ') : 'not set'}${isDefaultSel(w, s) ? ' (default)' : ''}`, s: s.note || '', cap: capOf['c:' + s.id] }); });
+  if (p.rotating) { const q = p.rotating.schedule[QK]; tiers.push({ rate: p.rotating.rate, t: `${qLabel(QK)}: ${q ? q.label : 'not announced yet'}`, s: (p.rotating.cap || '') + (q && !w.activated.includes(QK) ? ' · not activated' : ''), cap: q ? capOf.rot : undefined }); }
+  if (p.auto) tiers.push({ rate: p.auto.rate, t: 'Your top category' + (w.autoFocus ? ` (expecting ${catName(w.autoFocus)})` : ''), s: p.auto.note || '', cap: w.autoFocus ? capOf.auto : undefined });
   tiers.sort((a, b) => b.rate - a.rate); tiers.push({ rate: p.base, t: p.baseLabel || 'Everything else', s: '' });
   const notes = [...(p.perks || [])];
   w.promos.forEach(pr => { if (pr.until >= TODAY) notes.unshift(`${pr.label}, until ${shortDate(isoToDate(pr.until))}`); });
   if (w.introApr && w.introApr >= TODAY) notes.unshift(`0% intro APR until ${isoToDate(w.introApr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`);
-  const caps = Object.entries(w.capped || {}).filter(([, u]) => u >= TODAY);
   const src = p.source || {};
   const saveName = () => { rename(w.id, nick); setNaming(false); };
 
@@ -145,28 +146,27 @@ export default function CardDetails() {
         </>
       ) : null}
 
-      {caps.length ? (
-        <>
-          <Text style={S.sec}>Caps reached</Text>
-          <View style={S.card}>
-            {caps.map(([k, u], i) => (
-              <View key={k} style={[S.capRow, i > 0 && S.divider]}>
-                <View style={{ flex: 1 }}><Text style={S.rowTitle}>{capLabel(ctx, w, k)}</Text><Text style={S.rowSub}>Counts again after {shortDate(isoToDate(u))}</Text></View>
-                <SmallBtn c={c} title="Undo" alt onPress={() => undoCap(w.id, k)} />
-              </View>
-            ))}
-          </View>
-        </>
-      ) : null}
-
       <Text style={S.sec}>Rewards</Text>
       <View style={{ gap: 6 }}>
-        {tiers.map((t, i) => (
-          <View key={i} style={S.tier}>
-            <Text style={S.tierRate}>{fmtRate(t.rate)}{unit}</Text>
-            <View style={{ flex: 1 }}><Text style={S.rowTitle}>{t.t}</Text>{t.s ? <Text style={S.rowSub}>{t.s}</Text> : null}</View>
-          </View>
-        ))}
+        {tiers.map((t, i) => {
+          const capped = !!t.cap?.until;
+          return (
+            <View key={i} style={S.tier}>
+              <Text style={[S.tierRate, capped && { color: c.muted }]}>{fmtRate(t.rate)}{unit}</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={[S.rowTitle, capped && { color: c.muted }]}>{t.t}</Text>
+                {t.s ? <Text style={S.rowSub}>{t.s}</Text> : null}
+                {capped ? <Text style={[S.rowSub, { color: c.warn }]}>Cap reached · now {fmtRate(t.cap!.after)}{unit} until {shortDate(isoToDate(t.cap!.until!))}</Text> : null}
+                {t.cap && !w.inactive ? (
+                  <Pressable onPress={() => { tap(); if (capped) undoCap(w.id, t.cap!.key); else markCap(w.id, t.cap!.key, t.cap!.per); }} hitSlop={8}
+                    style={S.capLink} accessibilityRole="button" accessibilityLabel={`${capped ? 'Not capped yet' : 'Mark cap reached'}: ${t.t}`}>
+                    <Text style={[S.capLinkText, { color: c.accent }]}>{capped ? 'Not capped yet' : 'Mark cap reached'}</Text>
+                  </Pressable>
+                ) : null}
+              </View>
+            </View>
+          );
+        })}
       </View>
       {p.type !== 'cash' ? <Text style={S.hint}>Ranked at {p.cpp || 1}¢ per {p.type === 'miles' ? 'mile' : 'point'}.</Text> : null}
 
@@ -239,9 +239,8 @@ const makeStyles = (c: C) => StyleSheet.create({
   iconBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   sub: { fontFamily: fonts.body, fontSize: 14, color: c.muted, marginTop: 2 },
   sec: { fontFamily: fonts.display, fontSize: 20, color: c.ink, marginTop: 26, marginBottom: 10 },
-  card: { backgroundColor: c.surface, borderRadius: 18, overflow: 'hidden' },
-  capRow: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
-  divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line },
+  capLink: { alignSelf: 'flex-start', minHeight: 32, justifyContent: 'center', marginTop: 2 },
+  capLinkText: { fontFamily: fonts.semibold, fontSize: 14 },
   rowTitle: { fontFamily: fonts.semibold, fontSize: 15, color: c.ink },
   rowSub: { fontFamily: fonts.body, fontSize: 13, color: c.muted, marginTop: 2 },
   tier: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', padding: 12, borderRadius: 12, backgroundColor: c.surface },

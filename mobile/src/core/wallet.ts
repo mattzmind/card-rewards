@@ -1,8 +1,8 @@
 /* Wallet list logic: sort, group, filter, top rate and "best for" (port of src/wallet.js, minus the DOM). */
 import { CATS, catById } from './cats';
 import { isoToDate, qDeadline, qLabel, qStart, shortDate } from './dates';
-import { type Ctx, activeWallet, brandOf, dn, evalCard, fmtRate, netLabel, netOf, productOf, rank, selLabels, selOpts, tasksFor, visibleCats } from './engine';
-import type { WalletCard, WalletFilter, WalletView } from './types';
+import { type Ctx, activeWallet, brandOf, capPeriod, dn, evalCard, fmtRate, netLabel, netOf, productOf, rank, selLabels, selOpts, tasksFor, visibleCats } from './engine';
+import type { Category, Store, WalletCard, WalletFilter, WalletView } from './types';
 
 export const FILTER_DEFAULT: WalletFilter = { person: 'all', earns: 'all', type: 'all', bank: 'all', network: 'all', fee: 'all', status: 'all' };
 export const VIEW_DEFAULT: WalletView = { sort: 'rewards', order: 'desc', group: 'none', f: { ...FILTER_DEFAULT }, showRate: true, showLast4: true };
@@ -223,6 +223,31 @@ export function walletTip(ctx: Ctx, seed: number) {
 
 export const deactivatedLabel =(ctx: Ctx, w: WalletCard) =>
   w.inactive ? `Deactivated ${shortDate(isoToDate(w.inactive))}${w.inactive.slice(0, 4) !== ctx.clock.TODAY.slice(0, 4) ? ', ' + w.inactive.slice(0, 4) : ''}` : '';
+
+/* Spending caps. The user marks a bonus as capped by hand (Lucro doesn't see spending); the engine then skips it until
+   the period ends, so the card ranks on what it earns after the cap. These helpers only describe that for the screens. */
+export interface CapBonus { key: string; per: string; label: string; rate: number; after: number; until?: string }
+/* "Up to $6,000/yr, then 1%" → 1; falls back to the card's base rate */
+const afterCap = (text: string | undefined, base: number) => { const m = /then (\d+(?:\.\d+)?)/i.exec(text || ''); return m ? +m[1] : base; };
+/* Every bonus on this card that has a cap period, capped or not */
+export function capBonuses(ctx: Ctx, w: WalletCard): CapBonus[] {
+  const p = productOf(ctx, w.product); if (!p) return [];
+  const out: CapBonus[] = [], until = (k: string) => (w.capped[k] && w.capped[k] >= ctx.clock.TODAY ? w.capped[k] : undefined);
+  (p.rules || []).forEach((r, i) => { const per = capPeriod(r.note); if (per && !r.cond) out.push({ key: 'r' + i, per, label: r.label, rate: r.rate, after: afterCap(r.note, p.base), until: until('r' + i) }); });
+  (p.choice || []).forEach(s => { const per = capPeriod(s.note); if (per) out.push({ key: 'c:' + s.id, per, label: capLabel(ctx, w, 'c:' + s.id), rate: s.rate, after: afterCap(s.note, p.base), until: until('c:' + s.id) }); });
+  if (p.rotating) out.push({ key: 'rot', per: 'quarter', label: capLabel(ctx, w, 'rot'), rate: p.rotating.rate, after: afterCap(p.rotating.cap, p.base), until: until('rot') });
+  if (p.auto) out.push({ key: 'auto', per: 'month', label: capLabel(ctx, w, 'auto'), rate: p.auto.rate, after: afterCap(p.auto.note, p.base), until: until('auto') });
+  return out;
+}
+export const capsFor = (ctx: Ctx, w: WalletCard) => capBonuses(ctx, w).filter(b => b.until);
+/* Short form for pills and notes: "6% supermarkets" */
+export const capShort = (b: CapBonus) => `${fmtRate(b.rate)}% ${b.label.replace(/^U\.S\.\s+/, '').replace(/^(\w)(?=[a-z])/, (m: string) => m.toLowerCase())}`;
+/* The capped bonus this card would have used here, if any (same evaluation with its caps ignored) */
+export function cappedHere(ctx: Ctx, w: WalletCard, cat: Category, store?: Store | null): CapBonus | null {
+  const caps = capsFor(ctx, w); if (!caps.length) return null;
+  const free = evalCard(ctx, { ...w, capped: {} }, cat, store);
+  return (free?.cap && caps.find(b => b.key === free.cap!.key)) || null;
+}
 
 /* Name of a capped bonus, for "X marked as capped" */
 export function capLabel(ctx: Ctx, w: WalletCard, key: string) {
