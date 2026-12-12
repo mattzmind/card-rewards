@@ -14,6 +14,7 @@ import { enableReminders, listenForReminderTaps, needsReminders, refreshPermissi
 import { useColors, useScheme } from '@/ui/theme';
 import { OpeningSplash } from '@/ui/opening';
 import { ToastHost } from '@/ui/toast';
+import { WelcomeOverlay } from '@/ui/welcome';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -64,6 +65,7 @@ export default function RootLayout() {
           </Stack.Protected>
         </Stack>
         <ToastHost />
+        <WelcomeOverlay />
         <OpeningSplash />
       </ThemeProvider>
     </GestureHandlerRootView>

@@ -117,6 +117,7 @@ export interface AppState {
   favs: string[];
   profile: Profile;
   onboarded?: boolean;
+  welcome?: boolean;     // set when onboarding finishes; the welcome animation plays once and clears it
   backedUp?: string;
   view?: WalletView;
   dragTipSeen?: boolean;

@@ -197,7 +197,7 @@ function CardsAndDone({ back }: { back: () => void }) {
 
   const finish = () => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-    update(s => { s.wallet.push(...sel.map(newCard)); s.onboarded = true; s.profile.since = s.profile.since || iso(new Date()); });
+    update(s => { s.wallet.push(...sel.map(newCard)); s.onboarded = true; s.welcome = true; s.profile.since = s.profile.since || iso(new Date()); });
   };
 
   if (done) {

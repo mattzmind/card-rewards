@@ -13,7 +13,8 @@ jest.mock('react-native-reanimated', () => {
   const anim: any = { duration: () => anim, delay: () => anim };
   return { __esModule: true, default: { View, ScrollView }, useAnimatedRef: () => ({ current: null }), FadeInRight: anim, FadeOutLeft: anim, FadeInDown: anim, FadeOutDown: anim,
     useSharedValue: (v: any) => ({ value: v, get: () => v, set: () => {} }), useAnimatedStyle: () => ({}), useAnimatedScrollHandler: () => undefined, withTiming: (v: any) => v, interpolate: () => 1, runOnJS: (fn: any) => fn,
-    Easing: { out: () => () => 0, cubic: () => 0 } };
+    withDelay: (_: number, v: any) => v, useReducedMotion: () => false, ReduceMotion: { Never: 'never' },
+    Easing: { out: () => () => 0, cubic: () => 0, bezier: () => () => 0 } };
 });
 jest.mock('react-native-sortables', () => {
   const { View } = jest.requireActual('react-native');
@@ -54,6 +55,7 @@ import Onboarding from '../onboarding';
 import Privacy from '../privacy';
 import Profile from '../profile';
 import Report from '../report';
+import { WelcomeOverlay } from '../../ui/welcome';
 
 const st = () => useApp.getState().state;
 beforeEach(() => {
@@ -347,4 +349,21 @@ test('Onboarding starts on the welcome screen', async () => {
   for (let i = 0; i < 3; i++) await fireEvent.press(screen.getByText('Next'));
   await fireEvent.press(screen.getByText('Get started'));
   expect(screen.getByText('What is your name?')).toBeTruthy();
+});
+
+test('Finishing onboarding queues the one-time welcome, which shows the cards just added', async () => {
+  useApp.getState().replace({ people: [{ id: 'me', name: 'Alex' }], recents: [], usage: {}, reports: [], favs: [], profile: { name: 'Alex', theme: 'system' }, wallet: [] });
+  await render(<Onboarding />);
+  await fireEvent.press(screen.getByText('Skip'));
+  await fireEvent.press(screen.getByText('Continue'));
+  await fireEvent.press(screen.getByText('Later'));
+  await fireEvent.press(screen.getByText('Explore Lucro'));
+  expect(st().onboarded).toBe(true);
+  expect(st().welcome).toBe(true);
+
+  await render(<WelcomeOverlay />);
+  expect(screen.getByText('Welcome to Lucro, Alex')).toBeTruthy();
+  useApp.getState().update(s => { delete s.welcome; });
+  await render(<WelcomeOverlay />);
+  expect(screen.queryByText(/Welcome to Lucro/)).toBeNull(); // returning users never see it
 });
