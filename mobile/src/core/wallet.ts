@@ -193,6 +193,23 @@ export function quarterRows(ctx: Ctx): QuarterRow[] {
   return out;
 }
 
+/* Past bonuses (under the quarterly card): this year's earlier quarters, plus this quarter's bonus once its activation
+   window has closed unactivated. They're gone from the main rows and never counted by the engine (it reads only this
+   quarter), so this list is just a record. Newest first. */
+export interface PastBonus { w: WalletCard; q: string; rate: number; what: string; status: 'missed' | 'activated' | 'ended' }
+export function pastBonuses(ctx: Ctx): PastBonus[] {
+  const { NOW, QK } = ctx.clock, out: PastBonus[] = [];
+  for (const w of activeWallet(ctx)) {
+    const r = productOf(ctx, w.product)?.rotating; if (!r) continue;
+    const cur = r.schedule[QK];
+    if (cur && !w.activated.includes(QK) && r.retroactive && qDeadline(QK, r.deadlineDay || 31) < NOW)
+      out.push({ w, q: QK, rate: r.rate, what: cur.label, status: 'missed' });
+    Object.keys(r.schedule).filter(k => k.slice(0, 4) === QK.slice(0, 4) && k < QK).forEach(k =>
+      out.push({ w, q: k, rate: r.rate, what: r.schedule[k].label, status: w.activated.includes(k) ? 'activated' : 'ended' }));
+  }
+  return out.sort((a, b) => b.q.localeCompare(a.q));
+}
+
 /* Wallet tip: one category where a card beats the wallet's everyday rate. seed (0–1) picks which,
    so the tip changes each time the app opens. Bonuses still waiting on activation or picks don't count. */
 export function walletTip(ctx: Ctx, seed: number) {

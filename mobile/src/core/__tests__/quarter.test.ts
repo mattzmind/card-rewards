@@ -4,7 +4,7 @@ import catalogJson from '../../../assets/catalog.json';
 import { makeClock } from '../dates';
 import { type Ctx, normalize } from '../engine';
 import type { AppState, Catalog, WalletCard } from '../types';
-import { bestFor, quarterRows, rateTiers, walletTip } from '../wallet';
+import { bestFor, pastBonuses, quarterRows, rateTiers, walletTip } from '../wallet';
 
 const catalog = catalogJson as unknown as Catalog;
 const card = (id: string, product: string, extra: Partial<WalletCard> = {}) => ({ ...normalize({ id, product } as WalletCard), ...extra });
@@ -19,6 +19,17 @@ test('rotating card: activate until done, then on; missed after a retroactive de
   expect(quarterRows(ctxAt('2026-10-04T12:00:00', [card('w1', 'chase_freedom_flex')]))[0].due).toBe('Activate by Dec 14');
   expect(states(ctxAt('2026-10-04T12:00:00', [card('w1', 'chase_freedom_flex', { activated: ['2026-Q4'] })]))).toEqual([['w1', '2026-Q4', 'on']]);
   expect(states(ctxAt('2026-12-20T12:00:00', [card('w1', 'chase_freedom_flex')]))[0][2]).toBe('missed');
+});
+
+test('past bonuses: earlier quarters this year, plus this quarter once activation closed; newest first', () => {
+  const past = (when: string, extra: Partial<WalletCard> = {}) => pastBonuses(ctxAt(when, [card('w1', 'chase_freedom_flex', extra)])).map(x => [x.q, x.status]);
+  expect(past('2026-10-04T12:00:00', { activated: ['2026-Q2'] })).toEqual([['2026-Q3', 'ended'], ['2026-Q2', 'activated'], ['2026-Q1', 'ended']]);
+  /* Dec 20: the Dec 14 deadline passed without activating, so Q4 joins the past list */
+  expect(past('2026-12-20T12:00:00')[0]).toEqual(['2026-Q4', 'missed']);
+  expect(past('2026-12-20T12:00:00', { activated: ['2026-Q4'] })[0]).toEqual(['2026-Q3', 'ended']);
+  /* New year: last year's quarters drop off; Discover (activate before you spend) never shows as missed */
+  expect(past('2027-01-05T12:00:00')).toEqual([]);
+  expect(pastBonuses(ctxAt('2026-12-20T12:00:00', [card('w2', 'discover_it_cash_back')])).map(x => x.status)).not.toContain('missed');
 });
 
 test('cards without quarterly bonuses and deactivated cards get no row', () => {
