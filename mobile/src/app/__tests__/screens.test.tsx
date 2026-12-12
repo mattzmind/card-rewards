@@ -69,16 +69,20 @@ test('Earn shows the greeting, search results and categories', async () => {
   await render(<Earn />);
   expect(screen.getByText(/Alex/)).toBeTruthy();
   expect(screen.queryByText(/CARDS READY/)).toBeNull(); // hidden for now (SHOW.cardCount)
+  expect(screen.getByText('Your categories')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Show all'));
   expect(screen.getByText('All categories')).toBeTruthy();
   await fireEvent.changeText(screen.getByPlaceholderText('Where are you shopping?'), 'costco');
   expect(screen.getAllByText('Costco').length).toBeGreaterThan(0);
 });
 
-test('Earn keeps popular categories when there are favorites', async () => {
-  useApp.getState().update(s => { s.favs = ['c:dining']; });
+test('Earn: quick picks put favorites first; a flat-rate wallet gets a note instead of categories', async () => {
+  useApp.getState().update(s => { s.favs = ['c:drugstore']; });
   await render(<Earn />);
-  expect(screen.getByText('Favorites')).toBeTruthy();
-  expect(screen.getByText('Popular categories')).toBeTruthy();
+  expect(screen.getByText('Quick picks')).toBeTruthy();
+  expect(screen.getAllByText('Drugstore').length).toBeGreaterThan(0);
+  useApp.getState().update(s => { s.wallet = [newCard('citi_double_cash')]; });
+  expect(await screen.findByText(/earn 2% everywhere/)).toBeTruthy();
 });
 
 test('Earn offers to request a store that is not listed', async () => {

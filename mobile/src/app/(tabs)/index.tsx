@@ -1,12 +1,14 @@
-/* Earn: greeting, store/category search, favorites, popular categories, recents, all categories. */
+/* Earn: greeting, store/category search, quick picks (favorites, most used, popular), recents, and the categories your
+   cards earn extra in (or all of them). */
 import { router, useScrollToTop } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import Animated, { useAnimatedRef } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { CAT_GROUPS, POPULAR_CATS, catById, catName } from '@/core/cats';
-import { activeWallet, allTasks, norm, searchAll, visibleCats } from '@/core/engine';
+import { CAT_GROUPS, catById, catName } from '@/core/cats';
+import { activeWallet, allTasks, fmtRate, norm, rank, searchAll, visibleCats } from '@/core/engine';
+import { earnCats, quickPicks } from '@/core/wallet';
 import { myName, useApp, useCtx } from '@/store/app';
 import { CardArt } from '@/ui/card-art';
 import { HeaderButtons, ScreenTitle } from '@/ui/header-buttons';
@@ -32,14 +34,10 @@ export default function Earn() {
   const { y, onScroll } = useScrollY();
   const act = activeWallet(ctx), tasks = allTasks(ctx).length, name = myName(state);
   const top = act.find(w => w.pinned) || act[0];
-  const vis = visibleCats(ctx), vid = new Set(vis.map(x => x.id));
-  const stores = ctx.catalog.stores || [];
-
-  const favs = state.favs.map(k => {
-    const id = k.slice(2);
-    if (k[0] === 's') { const st = stores.find(x => x.id === id); return st && catById(st.cat) ? { c: st.cat, s: id, label: st.name } : null; }
-    const cat = catById(id); return cat ? { c: id, s: '', label: cat.label } : null;
-  }).filter((x): x is { c: string; s: string; label: string } => !!x);
+  const vis = visibleCats(ctx), stores = ctx.catalog.stores || [];
+  const [showAll, setShowAll] = useState(false);
+  const mine = earnCats(ctx), listed = showAll ? vis : mine, picks = quickPicks(ctx);
+  const everyday = mine.length ? 0 : rank(ctx, catById('other')!)[0]?.rate ?? 0;
   const recents = state.recents.filter(x => catById(x.c) && (!x.s || stores.some(s => s.id === x.s)));
   const res = q.trim() ? searchAll(ctx, q) : null;
   /* Offer "Request a store" once the search looks like a name (2+ letters) that isn't already listed */
@@ -95,20 +93,12 @@ export default function Earn() {
           </>
         ) : (
           <>
-            {favs.length ? (
-              <>
-                <SectionTitle>Favorites</SectionTitle>
-                <View style={styles.tiles}>
-                  {favs.map(f => <Tile key={f.c + f.s} width={third} icon={f.c} label={f.label} onPress={() => openAnswer(f.c, f.s || undefined)} />)}
-                </View>
-              </>
-            ) : null}
-
-            <SectionTitle>Popular categories</SectionTitle>
+            <SectionTitle>Quick picks</SectionTitle>
             <View style={[styles.panel, { backgroundColor: c.surface }]}>
-              {!favs.length ? <Text style={[styles.hint, { color: c.muted, marginTop: 0, marginBottom: 10 }]}>Where most people shop. Star any answer to pin your own favorites.</Text> : null}
+              {!state.favs.length ? <Text style={[styles.hint, { color: c.muted, marginTop: 0, marginBottom: 10 }]}>Where you shop most. Star any answer to pin it here.</Text> : null}
               <View style={styles.tiles}>
-                {POPULAR_CATS.filter(id => vid.has(id)).map(id => <Tile key={id} wide icon={id} label={catName(id)} onPress={() => openAnswer(id)} />)}
+                {/* Up to 4: two across (like the old Popular panel); 5–6: three across, sized for the panel's padding */}
+                {picks.map(f => <Tile key={f.c + (f.s || '')} wide={picks.length <= 4} width={picks.length <= 4 ? undefined : third - 8} icon={f.c} label={f.label} onPress={() => openAnswer(f.c, f.s)} />)}
               </View>
             </View>
 
@@ -130,11 +120,18 @@ export default function Earn() {
               </>
             ) : null}
 
-            <SectionTitle>All categories</SectionTitle>
+            <SectionTitle right={<Pressable hitSlop={12} onPress={() => { tap(); setShowAll(!showAll); }} accessibilityRole="button">
+              <Text style={[styles.link, { color: c.accent }]}>{showAll ? 'Show yours' : 'Show all'}</Text></Pressable>}>{showAll ? 'All categories' : 'Your categories'}</SectionTitle>
+            {!showAll && !mine.length ? (
+              <View style={[styles.panel, { backgroundColor: c.surface, marginBottom: 20 }]}>
+                <Text style={[styles.hint, { color: c.ink, marginTop: 0 }]}>Your cards earn {fmtRate(everyday)}% everywhere, so no category beats the rest.</Text>
+                <Text style={[styles.hint, { color: c.muted }]}>Add a card with bonus categories to see where it pays more, or tap Show all to look up any store.</Text>
+              </View>
+            ) : null}
             {(() => {
               const placed = new Set<string>();
               return CAT_GROUPS.map(([group, ids], i) => {
-                const list = i === CAT_GROUPS.length - 1 ? vis.filter(x => !placed.has(x.id)) : vis.filter(x => ids.includes(x.id));
+                const list = i === CAT_GROUPS.length - 1 ? listed.filter(x => !placed.has(x.id)) : listed.filter(x => ids.includes(x.id));
                 list.forEach(x => placed.add(x.id));
                 if (!list.length) return null;
                 return (

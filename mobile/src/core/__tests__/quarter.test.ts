@@ -6,7 +6,7 @@ import { type Ctx, normalize } from '../engine';
 import type { AppState, Catalog, WalletCard } from '../types';
 import { catById } from '../cats';
 import { rank } from '../engine';
-import { bestFor, capBonuses, capShort, cappedHere, capsFor, pastBonuses, quarterRows, rateTiers, walletTip } from '../wallet';
+import { bestFor, capBonuses, capShort, cappedHere, capsFor, earnCats, quickPicks, pastBonuses, quarterRows, rateTiers, walletTip } from '../wallet';
 
 const catalog = catalogJson as unknown as Catalog;
 const card = (id: string, product: string, extra: Partial<WalletCard> = {}) => ({ ...normalize({ id, product } as WalletCard), ...extra });
@@ -49,6 +49,24 @@ test('caps: a marked bonus is greyed with its post-cap rate, ranks on that rate,
   expect(rank(ctx, streaming)[0].w.id).toBe('w1');
   /* The mark lapses after its date */
   expect(capsFor(ctxAt('2027-01-02T12:00:00', [capped]), capped)).toEqual([]);
+});
+
+test('earnCats: only categories some card earns extra in; a flat-rate wallet has none', () => {
+  const when = '2026-10-04T12:00:00';
+  expect(earnCats(ctxAt(when, []))).toEqual([]);
+  expect(earnCats(ctxAt(when, [card('w1', 'citi_double_cash')]))).toEqual([]);
+  const ids = earnCats(ctxAt(when, [card('w1', 'citi_double_cash'), card('w2', 'amex_gold')])).map(c => c.id);
+  expect(ids).toEqual(expect.arrayContaining(['dining', 'grocery']));
+  expect(ids).not.toContain('gas');
+});
+
+test('quickPicks: favorites, then most used, then popular defaults; no duplicates, capped', () => {
+  const base = ctxAt('2026-10-04T12:00:00', []);
+  expect(quickPicks(base).map(x => x.c)).toEqual(['grocery', 'dining', 'gas', 'fast_food']);
+  const ctx = { ...base, state: { ...base.state, favs: ['c:drugstore', 's:costco'], usage: { gas: 9, streaming: 4, drugstore: 2 } } };
+  const p = quickPicks(ctx);
+  expect(p.map(x => x.s ? 's:' + x.s : x.c)).toEqual(['drugstore', 's:costco', 'gas', 'streaming', 'grocery', 'dining']);
+  expect(quickPicks(ctx, 3).length).toBe(3);
 });
 
 test('cards without quarterly bonuses and deactivated cards get no row', () => {

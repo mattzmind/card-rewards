@@ -1,5 +1,5 @@
 /* Wallet list logic: sort, group, filter, top rate and "best for" (port of src/wallet.js, minus the DOM). */
-import { CATS, catById } from './cats';
+import { CATS, POPULAR_CATS, catById } from './cats';
 import { isoToDate, qDeadline, qLabel, qStart, shortDate } from './dates';
 import { type Ctx, activeWallet, brandOf, capPeriod, dn, evalCard, fmtRate, netLabel, netOf, productOf, rank, selLabels, selOpts, tasksFor, visibleCats } from './engine';
 import type { Category, Store, WalletCard, WalletFilter, WalletView } from './types';
@@ -39,6 +39,29 @@ export function earnsExtra(ctx: Ctx, w: WalletCard, catId: string) {
   const e = evalCard(ctx, w, c, null); if (!e) return false;
   const mult = p.type === 'cash' ? 1 : (p.cpp || 1), promo = e.extras.reduce((t, x) => t + x.extra, 0) * mult;
   return e.rate - promo > (p.base || 0) * mult + 0.001;
+}
+
+/* Earn: the categories where at least one active card earns more than its everyday rate */
+export function earnCats(ctx: Ctx) {
+  const ws = activeWallet(ctx);
+  return visibleCats(ctx).filter(c => c.id !== 'other' && ws.some(w => earnsExtra(ctx, w, c.id)));
+}
+
+/* Earn "Quick picks": starred favorites first, then the categories looked up most, topped up with the popular
+   defaults, so common places are one tap away even before anything is starred. */
+export interface QuickPick { c: string; s?: string; label: string }
+export function quickPicks(ctx: Ctx, max = 6): QuickPick[] {
+  const vid = new Set(visibleCats(ctx).map(x => x.id)), stores = ctx.catalog.stores || [], out: QuickPick[] = [];
+  const has = (c: string, s?: string) => out.some(x => x.c === c && (x.s || '') === (s || ''));
+  const add = (c: string, s?: string, label?: string) => { if (out.length < max && vid.has(c) && !has(c, s)) out.push({ c, s, label: label || catById(c)!.label }); };
+  ctx.state.favs.forEach(k => {
+    const id = k.slice(2);
+    if (k[0] === 's') { const st = stores.find(x => x.id === id); if (st && catById(st.cat)) add(st.cat, st.id, st.name); }
+    else if (catById(id)) add(id);
+  });
+  Object.entries(ctx.state.usage).filter(([id, n]) => n > 0 && catById(id) && id !== 'other').sort((a, b) => b[1] - a[1]).forEach(([id]) => add(id));
+  POPULAR_CATS.forEach(id => add(id));
+  return out;
 }
 
 export function walletFiltered(ctx: Ctx, list: WalletCard[], f: WalletFilter = viewOf(ctx).f) {
