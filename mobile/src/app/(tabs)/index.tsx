@@ -1,5 +1,5 @@
-/* Earn: greeting, store/category search, quick picks (favorites, most used, popular), recents, and the categories your
-   cards earn extra in (or all of them). */
+/* Earn: greeting, store/category search, a row of round shortcuts (favorites, most used, recent, popular), then the
+   categories your cards earn extra in (or all of them) as a list that already shows the winning rate and card. */
 import { router, useScrollToTop } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
@@ -7,7 +7,7 @@ import Animated, { useAnimatedRef } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CAT_GROUPS, catById, catName } from '@/core/cats';
-import { activeWallet, allTasks, fmtRate, norm, rank, searchAll, visibleCats } from '@/core/engine';
+import { activeWallet, allTasks, dn, fmtRate, norm, rank, searchAll, visibleCats } from '@/core/engine';
 import { earnCats, quickPicks } from '@/core/wallet';
 import { myName, useApp, useCtx } from '@/store/app';
 import { CardArt } from '@/ui/card-art';
@@ -19,7 +19,8 @@ import { GUTTER, fonts, useColors } from '@/ui/theme';
 import { TopFade, useScrollY } from '@/ui/top-fade';
 
 /* Switched off for now (kept so they can come back): the card peeking in the hero, and "N CARDS READY" */
-const SHOW = { cardPeek: false, cardCount: false };
+/* Also off: the separate Recent chips (recents now feed the shortcuts) and the old Quick picks tile panel */
+const SHOW = { cardPeek: false, cardCount: false, recentChips: false, pickTiles: false };
 
 const greeting = () => { const h = new Date().getHours(); return h < 5 ? 'Good evening' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
 const openAnswer = (c: string, s?: string) => router.push({ pathname: '/answer', params: s ? { c, s } : { c } });
@@ -27,6 +28,7 @@ const openAnswer = (c: string, s?: string) => router.push({ pathname: '/answer',
 export default function Earn() {
   const c = useColors(), insets = useSafeAreaInsets(), { width } = useWindowDimensions();
   const third = Math.floor((width - GUTTER * 2 - 20) / 3); // tile width when three share a row (gap 10)
+  const quarter = Math.floor((width - GUTTER * 2) / 4); // shortcut width, four across
   const ctx = useCtx(), state = useApp(s => s.state), update = useApp(s => s.update);
   const [q, setQ] = useState('');
   const scrollRef = useAnimatedRef<Animated.ScrollView>();
@@ -93,6 +95,17 @@ export default function Earn() {
           </>
         ) : (
           <>
+            <View style={styles.shortcuts} accessibilityLabel="Quick picks">
+              {picks.map(f => (
+                <Pressable key={f.c + (f.s || '')} onPress={() => { tap(); openAnswer(f.c, f.s); }} accessibilityRole="button" accessibilityLabel={f.label}
+                  style={({ pressed }) => [styles.shortcut, { width: quarter, transform: [{ scale: pressed ? 0.94 : 1 }] }]}>
+                  <View style={[styles.round, { backgroundColor: c.surface, borderColor: c.line }]}><Icon name={f.c} color={c.accent} size={26} /></View>
+                  <Text style={[styles.roundLabel, { color: c.ink }]} numberOfLines={2}>{f.label}</Text>
+                </Pressable>
+              ))}
+            </View>
+
+            {SHOW.pickTiles ? <>
             <SectionTitle>Quick picks</SectionTitle>
             <View style={[styles.panel, { backgroundColor: c.surface }]}>
               {!state.favs.length ? <Text style={[styles.hint, { color: c.muted, marginTop: 0, marginBottom: 10 }]}>Where you shop most. Star any answer to pin it here.</Text> : null}
@@ -101,8 +114,9 @@ export default function Earn() {
                 {picks.map(f => <Tile key={f.c + (f.s || '')} wide={picks.length <= 4} width={picks.length <= 4 ? undefined : third - 8} icon={f.c} label={f.label} onPress={() => openAnswer(f.c, f.s)} />)}
               </View>
             </View>
+            </> : null}
 
-            {recents.length ? (
+            {SHOW.recentChips && recents.length ? (
               <>
                 <SectionTitle right={<Pressable hitSlop={12} onPress={() => { tap(); update(s => { s.recents = []; }); }}><Text style={[styles.link, { color: c.accent }]}>Clear</Text></Pressable>}>Recent</SectionTitle>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
@@ -137,7 +151,19 @@ export default function Earn() {
                 return (
                   <View key={group} style={{ marginBottom: 20 }}>
                     <Text style={[styles.group, { color: c.muted }]}>{group.toUpperCase()}</Text>
-                    <View style={styles.tiles}>{list.map(x => <Tile key={x.id} icon={x.id} label={x.label} onPress={() => openAnswer(x.id)} />)}</View>
+                    <List grouped>
+                      {list.map((x, j) => {
+                        const best = rank(ctx, x)[0];
+                        return <Row key={x.id} first={j === 0} icon={x.id} title={x.label} onPress={() => { tap(); openAnswer(x.id); }}
+                          right={<View style={styles.best}>
+                            {best ? <View style={{ alignItems: 'flex-end' }}>
+                              <Text style={[styles.bestRate, { color: c.accent }]}>{fmtRate(best.rate)}%</Text>
+                              <Text style={[styles.bestCard, { color: c.muted }]} numberOfLines={1}>{dn(ctx, best.w)}</Text>
+                            </View> : null}
+                            <Icon name="chevR" color={c.muted} size={18} />
+                          </View>} />;
+                      })}
+                    </List>
                   </View>
                 );
               });
@@ -167,6 +193,13 @@ const styles = StyleSheet.create({
   hint: { fontFamily: fonts.body, fontSize: 14, marginTop: 12, marginHorizontal: 2 },
   panel: { borderRadius: 22, padding: 12 },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  shortcuts: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 18, marginBottom: 4, rowGap: 14 },
+  shortcut: { alignItems: 'center', gap: 6 },
+  round: { width: 60, height: 60, borderRadius: 30, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
+  roundLabel: { fontFamily: fonts.semibold, fontSize: 13, lineHeight: 17, textAlign: 'center', paddingHorizontal: 2 },
+  best: { flexDirection: 'row', alignItems: 'center', gap: 8, maxWidth: '50%' },
+  bestRate: { fontFamily: fonts.bold, fontSize: 16 },
+  bestCard: { fontFamily: fonts.body, fontSize: 12.5, marginTop: 1 },
   link: { fontFamily: fonts.semibold, fontSize: 15 },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 14, minHeight: 44 },
   chipText: { fontFamily: fonts.semibold, fontSize: 14 },

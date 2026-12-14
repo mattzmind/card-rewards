@@ -82,7 +82,7 @@ test('Earn shows the greeting, search results and categories', async () => {
 test('Earn: quick picks put favorites first; a flat-rate wallet gets a note instead of categories', async () => {
   useApp.getState().update(s => { s.favs = ['c:drugstore']; });
   await render(<Earn />);
-  expect(screen.getByText('Quick picks')).toBeTruthy();
+  expect(screen.getByLabelText('Quick picks')).toBeTruthy();
   expect(screen.getAllByText('Drugstore').length).toBeGreaterThan(0);
   useApp.getState().update(s => { s.wallet = [newCard('citi_double_cash')]; });
   expect(await screen.findByText(/earn 2% everywhere/)).toBeTruthy();

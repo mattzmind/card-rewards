@@ -50,7 +50,7 @@ export function earnCats(ctx: Ctx) {
 /* Earn "Quick picks": starred favorites first, then the categories looked up most, topped up with the popular
    defaults, so common places are one tap away even before anything is starred. */
 export interface QuickPick { c: string; s?: string; label: string }
-export function quickPicks(ctx: Ctx, max = 6): QuickPick[] {
+export function quickPicks(ctx: Ctx, max = 8): QuickPick[] {
   const vid = new Set(visibleCats(ctx).map(x => x.id)), stores = ctx.catalog.stores || [], out: QuickPick[] = [];
   const has = (c: string, s?: string) => out.some(x => x.c === c && (x.s || '') === (s || ''));
   const add = (c: string, s?: string, label?: string) => { if (out.length < max && vid.has(c) && !has(c, s)) out.push({ c, s, label: label || catById(c)!.label }); };
@@ -60,7 +60,14 @@ export function quickPicks(ctx: Ctx, max = 6): QuickPick[] {
     else if (catById(id)) add(id);
   });
   Object.entries(ctx.state.usage).filter(([id, n]) => n > 0 && catById(id) && id !== 'other').sort((a, b) => b[1] - a[1]).forEach(([id]) => add(id));
-  POPULAR_CATS.forEach(id => add(id));
+  /* Recent lookups (stores by name) come next, so there's no separate Recent section */
+  ctx.state.recents.forEach(x => {
+    const st = x.s ? stores.find(s => s.id === x.s) : null;
+    if (x.s && !st) return;
+    if (catById(x.c)) add(x.c, st?.id, st?.name);
+  });
+  /* Popular defaults only fill out a row of 4, so the shortcuts never end on a half-empty row */
+  POPULAR_CATS.forEach(id => { if (out.length < 4 || out.length % 4) add(id); });
   return out;
 }
 

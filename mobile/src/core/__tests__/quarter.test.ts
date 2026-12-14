@@ -66,8 +66,13 @@ test('quickPicks: favorites, then most used, then popular defaults; no duplicate
   expect(quickPicks(base).map(x => x.c)).toEqual(['grocery', 'dining', 'gas', 'fast_food']);
   const ctx = { ...base, state: { ...base.state, favs: ['c:drugstore', 's:costco'], usage: { gas: 9, streaming: 4, drugstore: 2 } } };
   const p = quickPicks(ctx);
-  expect(p.map(x => x.s ? 's:' + x.s : x.c)).toEqual(['drugstore', 's:costco', 'gas', 'streaming', 'grocery', 'dining']);
+  expect(p.map(x => x.s ? 's:' + x.s : x.c)).toEqual(['drugstore', 's:costco', 'gas', 'streaming']);
   expect(quickPicks(ctx, 3).length).toBe(3);
+  /* Recent stores join the shortcuts by name; popular pads the row of 4 out to 8 */
+  const rec = { ...base, state: { ...base.state, recents: [{ c: 'fitness', s: 'lafitness' }, { c: 'grocery' }] } };
+  const r = quickPicks(rec).map(x => x.s ? 's:' + x.s : x.c);
+  expect(r.slice(0, 2)).toEqual(['s:lafitness', 'grocery']);
+  expect(r.length % 4).toBe(0);
 });
 
 test('inbox: soonest due first, undated to-dos next, caps last; unread until seen', () => {
