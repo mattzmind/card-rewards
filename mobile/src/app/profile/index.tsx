@@ -76,14 +76,16 @@ export default function Profile() {
             <Pressable onPress={() => setEditing(false)} accessibilityLabel="Cancel" style={styles.iconBtn}><Icon name="x" color={c.ink} size={18} /></Pressable>
           </View>
         ) : (
-          <Pressable onPress={startEdit} accessibilityLabel={nm ? `${nm}. Edit name` : 'Add your name'} style={styles.id}>
+          <View style={styles.id}>
             <Avatar size={52} bg={c.surface2} />
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={[styles.name, { color: c.ink }]} numberOfLines={1}>{nm || 'Add your name'}</Text>
               <Text style={[styles.sub, { color: c.muted }]} numberOfLines={1}>{nm ? (since ? `Member since ${since}` : 'Tap to change your name') : 'Lucro will greet you by name'}</Text>
             </View>
-            <View style={[styles.pencil, { backgroundColor: c.surface2 }]}><Icon name={nm ? 'edit' : 'plus'} color={c.muted} size={16} /></View>
-          </Pressable>
+            {/* Only the pencil edits; tapping the name does nothing */}
+            <Pressable onPress={startEdit} hitSlop={10} accessibilityRole="button" accessibilityLabel={nm ? 'Edit name' : 'Add your name'}
+              style={[styles.pencil, { backgroundColor: c.surface2 }]}><Icon name={nm ? 'edit' : 'plus'} color={c.muted} size={16} /></Pressable>
+          </View>
         )}
         {SHOW.stats ? <View style={[styles.stats, { borderTopColor: c.line }]}>
           {([[String(cards.length), 'CARDS'], [String(ctx.state.favs.length), 'FAVORITES'], [`$${fees.toLocaleString('en-US')}`, 'ANNUAL FEES']] as const).map(([n, l], i) => (

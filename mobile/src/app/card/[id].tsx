@@ -115,10 +115,12 @@ export default function CardDetails() {
               <Pressable onPress={() => setNaming(false)} accessibilityLabel="Cancel" style={S.iconBtn}><Icon name="x" color={c.ink} size={18} /></Pressable>
             </View>
           ) : (
-            <Pressable onPress={() => { tap(); setNick(w.nickname || ''); setNaming(true); }} style={S.titleRow} accessibilityLabel="Rename card">
+            <View style={S.titleRow}>
               <Text style={S.h} numberOfLines={2}>{name}</Text>
-              <View style={[S.pencil, { backgroundColor: c.surface2 }]}><Icon name="edit" color={c.muted} size={16} /></View>
-            </Pressable>
+              {/* Only the pencil renames; tapping the name does nothing */}
+              <Pressable onPress={() => { tap(); setNick(w.nickname || ''); setNaming(true); }} hitSlop={10} accessibilityRole="button" accessibilityLabel="Rename card"
+                style={[S.pencil, { backgroundColor: c.surface2 }]}><Icon name="edit" color={c.muted} size={16} /></Pressable>
+            </View>
           )}
           <Text style={S.sub}>{brand.name} {p.name} · {netLabel(netOf(ctx, w))}{w.last4 ? ` · •••• ${w.last4}` : ''}</Text>
           {w.inactive ? <Pill c={c} text={`Deactivated ${shortDate(isoToDate(w.inactive))}`} /> : null}

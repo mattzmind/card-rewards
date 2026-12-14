@@ -266,7 +266,9 @@ test('Notifications: tapping a notice marks it read and opens it; Mark all read 
 test('Profile invites a guest to add a name', async () => {
   useApp.getState().update(s => { s.profile.name = ''; });
   await render(<Profile />);
-  await fireEvent.press(screen.getByText('Add your name'));
+  await fireEvent.press(screen.getByText('Add your name')); // the name itself doesn't open editing
+  expect(screen.queryByPlaceholderText('First name')).toBeNull();
+  await fireEvent.press(screen.getByLabelText('Add your name')); // the + button does
   await fireEvent.changeText(screen.getByPlaceholderText('First name'), 'Sam');
   await fireEvent.press(screen.getByLabelText('Save name'));
   expect(st().profile.name).toBe('Sam');
