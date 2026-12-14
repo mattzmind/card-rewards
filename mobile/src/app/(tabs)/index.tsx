@@ -92,7 +92,7 @@ export default function Earn() {
                 onPress={() => { tap(); router.push({ pathname: '/report', params: { missing: q.trim() } }); }} />
             </List> : null}
             <SectionTitle>Local or not listed? Pick what it is</SectionTitle>
-            <View style={styles.tiles}>{vis.map(x => <Tile key={x.id} icon={x.id} label={x.label} onPress={() => openAnswer(x.id)} />)}</View>
+            <View style={styles.tiles}>{vis.map(x => <Tile key={x.id} width={third} icon={x.id} label={x.label} onPress={() => openAnswer(x.id)} />)}</View>
           </>
         ) : (
           <>
@@ -152,7 +152,7 @@ export default function Earn() {
                 return (
                   <View key={group} style={{ marginBottom: 20 }}>
                     <Text style={[styles.group, { color: c.muted }]}>{group.toUpperCase()}</Text>
-                    {!SHOW.catList ? <View style={styles.tiles}>{list.map(x => <Tile key={x.id} icon={x.id} label={x.label} onPress={() => openAnswer(x.id)} />)}</View> : <List grouped>
+                    {!SHOW.catList ? <View style={styles.tiles}>{list.map(x => <Tile key={x.id} width={third} icon={x.id} label={x.label} onPress={() => openAnswer(x.id)} />)}</View> : <List grouped>
                       {list.map((x, j) => {
                         const best = rank(ctx, x)[0];
                         return <Row key={x.id} first={j === 0} icon={x.id} title={x.label} onPress={() => { tap(); openAnswer(x.id); }}
