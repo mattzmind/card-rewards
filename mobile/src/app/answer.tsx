@@ -16,6 +16,9 @@ import { List, Row, tap } from '@/ui/parts';
 import { GUTTER, fonts, useColors } from '@/ui/theme';
 
 const money = (v: number) => '$' + (Math.round(v * 100) % 100 ? v.toFixed(2) : v.toFixed(0));
+/* Switched off for now (kept so it can come back): the "Spend $100, earn …" line under the rate */
+const SHOW = { dollars: false };
+
 /* "Spend $100, earn $2 back" / "Spend $100, earn 300 points (about $3.90)" */
 function dollars(x: Result): [string, string, string] {
   if (x.p.type === 'cash') return ['Spend $100, earn ', `${money(x.rate)} back`, ''];
@@ -109,7 +112,7 @@ export default function Answer() {
       <Pressable onPress={() => openCard(b.w.id)} style={styles.cardWrap} accessibilityLabel={`${dn(ctx, b.w)} details`}><CardArt product={b.w.product} width={240} /></Pressable>
       <Text style={[styles.ansName, { color: c.ink }]}>{dn(ctx, b.w)}{b.w.last4 ? `  •••• ${b.w.last4}` : ''}</Text>
       <Text style={[styles.rate, { color: c.rate }]}>{fmtRate(b.rate)}%</Text>
-      <Text style={[styles.dollars, { color: c.muted }]}>{d1}<Text style={[styles.b, { color: c.ink }]}>{d2}</Text>{d3}</Text>
+      {SHOW.dollars ? <Text style={[styles.dollars, { color: c.muted }]}>{d1}<Text style={[styles.b, { color: c.ink }]}>{d2}</Text>{d3}</Text> : null}
       {pills.length ? (
         <View style={styles.pills}>
           {pills.map(p => (
