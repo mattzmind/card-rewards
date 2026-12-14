@@ -272,12 +272,13 @@ test('Profile invites a guest to add a name', async () => {
   expect(st().profile.name).toBe('Sam');
 });
 
-test('Profile: name card, stats, sections in order, and change appearance', async () => {
+test('Profile: name card (no stats), one App section, sections in order, and change appearance', async () => {
   await render(<Profile />);
   expect(screen.getByText('Alex')).toBeTruthy();
-  expect(screen.getByText('ANNUAL FEES')).toBeTruthy();
+  expect(screen.queryByText('ANNUAL FEES')).toBeNull(); // hidden (SHOW.stats)
+  expect(screen.queryByText('Your data')).toBeNull();
   expect(screen.getByText('No backup yet')).toBeTruthy();
-  const order = ['Your data', 'App', 'Display', 'Support', 'Appearance', 'Terms of Use'].map(t => JSON.stringify(screen.toJSON()).indexOf(`"${t}"`));
+  const order = ['App', 'Data & Privacy', 'Notifications', 'Show reward rates on cards', 'Support', 'Appearance', 'Terms of Use'].map(t => JSON.stringify(screen.toJSON()).indexOf(`"${t}"`));
   expect(order).toEqual([...order].sort((a, b) => a - b));
   expect(screen.queryByText('Deadline reminders')).toBeNull();
   expect(screen.queryByText('Rate Lucro')).toBeNull(); // hidden until Lucro is in the stores

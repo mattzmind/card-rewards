@@ -1,5 +1,5 @@
 /* Profile (sheet from the avatar), grouped like most apps' settings: an account card (name, member since, stats),
-   Share Lucro on its own, then grouped lists (Your data, App, Display, Support) under small labels, and Appearance
+   Share Lucro on its own, then grouped lists (App: privacy, notifications, display; then Support) under small labels, and Appearance
    last as three preview tiles. The version and legal links sit under it as footer text. */
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
@@ -20,7 +20,8 @@ import { GUTTER, fonts, useColors } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
 /* rate: turn on once Lucro is in the App Store and Google Play (and add ios.appStoreUrl to app.json) */
-const SHOW = { rate: false };
+/* stats: the cards / favorites / annual fees numbers on the account card */
+const SHOW = { rate: false, stats: false };
 const STALE_DAYS = 30;
 
 export default function Profile() {
@@ -84,33 +85,25 @@ export default function Profile() {
             <View style={[styles.pencil, { backgroundColor: c.surface2 }]}><Icon name={nm ? 'edit' : 'plus'} color={c.muted} size={16} /></View>
           </Pressable>
         )}
-        <View style={[styles.stats, { borderTopColor: c.line }]}>
+        {SHOW.stats ? <View style={[styles.stats, { borderTopColor: c.line }]}>
           {([[String(cards.length), 'CARDS'], [String(ctx.state.favs.length), 'FAVORITES'], [`$${fees.toLocaleString('en-US')}`, 'ANNUAL FEES']] as const).map(([n, l], i) => (
             <View key={l} style={[styles.stat, i > 0 && { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: c.line }]} accessible accessibilityLabel={`${n} ${l.toLowerCase()}`}>
               <Text style={[styles.statN, { color: c.ink }]}>{n}</Text><Text style={[styles.statL, { color: c.muted }]}>{l}</Text>
             </View>
           ))}
-        </View>
+        </View> : null}
       </View>
 
       <Pressable onPress={share} accessibilityRole="button" style={[styles.share, { backgroundColor: c.surface }]}>
         <Icon name="share" color={c.accent} size={22} /><Text style={[styles.shareText, { color: c.accent }]}>Share Lucro</Text>
       </Pressable>
 
-      <GroupLabel>Your data</GroupLabel>
+      <GroupLabel>App</GroupLabel>
       <List grouped>
         <Row first icon="lock" title="Data & Privacy" onPress={() => go('/profile/privacy')} right={chev(undefined, stale)}
           sub={backedUp ? `Last backup ${shortDate(backedUp)}` : 'No backup yet'} />
-      </List>
-
-      <GroupLabel>App</GroupLabel>
-      <List grouped>
-        <Row first icon="bell" title="Notifications" onPress={() => go('/profile/notification-settings')} right={chev(notify)} />
-      </List>
-
-      <GroupLabel>Display</GroupLabel>
-      <List grouped>
-        <Row first icon="tag" title="Show reward rates on cards"
+        <Row icon="bell" title="Notifications" onPress={() => go('/profile/notification-settings')} right={chev(notify)} />
+        <Row icon="tag" title="Show reward rates on cards"
           right={<Switch value={pr.showPills !== false} onValueChange={v => { tap(); update(s => { s.profile.showPills = v; }); }}
             trackColor={{ true: '#16a34a' }} accessibilityLabel="Show reward rates on cards" />} />
       </List>
