@@ -246,6 +246,17 @@ test('Add: request a card that is not listed', async () => {
   expect(require('expo-router').router.push).toHaveBeenCalledWith({ pathname: '/report', params: { card: 'zzz platinum' } });
 });
 
+test('Add: a bank lists short names in Personal / Business / Student & secured; nicknames search', async () => {
+  await render(<Add />);
+  await fireEvent.press(screen.getAllByText('Capital One')[0]);
+  expect(screen.getByText('Quicksilver Secured')).toBeTruthy();
+  expect(screen.queryByText('Capital One Quicksilver Secured')).toBeNull();
+  ['Personal', 'Business', 'Student & secured'].forEach(g => expect(screen.getByText(g)).toBeTruthy());
+  await fireEvent.press(screen.getByText('All banks'));
+  await fireEvent.changeText(screen.getByPlaceholderText('Search banks or cards'), 'csp');
+  expect(screen.getByText('Chase Sapphire Preferred')).toBeTruthy();
+});
+
 test('Notifications render', async () => {
   await render(<Notifications />);
   expect(screen.getByText('Notifications')).toBeTruthy();

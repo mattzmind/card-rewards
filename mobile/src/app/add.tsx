@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { cardMatches, groupCards, nameInBank } from '@/core/card-search';
 import { brandOf, capWord, dn, netLabel, productOf } from '@/core/engine';
 import { addCard, saveSetup, setInactive } from '@/store/actions';
 import { useApp, useCtx } from '@/store/app';
@@ -43,12 +44,13 @@ export default function Add() {
     next={() => { if (si + 1 < toSetUp.length) setSi(si + 1); else finish(); }} />;
 
   const toggle = (id: string) => { tap(); setBasket(b => (b.includes(id) ? b.filter(x => x !== id) : [...b, id])); };
-  const cardRow = (id: string, i: number, big = false) => {
+  /* inBank: inside a bank's own list, so the name drops the bank and the group heading already says Business */
+  const cardRow = (id: string, i: number, inBank = false) => {
     const p = productOf(ctx, id)!, w = owned(id), on = basket.includes(id), has = !!w && !w.inactive;
     return (
-      <Row key={id} first={i === 0} left={<CardArt product={id} width={big ? 72 : 56} />}
-        title={`${brandOf(ctx, p.brand).name} ${p.name}`}
-        sub={[netLabel(p.network), p.business ? 'Business' : '', w ? (w.inactive ? 'Deactivated' : 'In your wallet') : ''].filter(Boolean).join(' · ')}
+      <Row key={id} first={i === 0} left={<CardArt product={id} width={inBank ? 72 : 56} />}
+        title={inBank ? nameInBank(ctx, p) : `${brandOf(ctx, p.brand).name} ${p.name}`}
+        sub={[netLabel(p.network), p.business && !inBank ? 'Business' : '', w ? (w.inactive ? 'Deactivated' : 'In your wallet') : ''].filter(Boolean).join(' · ')}
         onPress={has ? undefined : () => { if (w) { tap(); setInactive([w.id], false); router.back(); } else toggle(id); }}
         right={w ? (
           <View style={[S.addBtn, { backgroundColor: has ? c.surface2 : c.primary }]}><Text style={[S.addText, { color: has ? c.muted : c.onPrimary }]}>{has ? 'Added' : 'Reactivate'}</Text></View>
@@ -91,14 +93,22 @@ export default function Add() {
 
   if (bank) {
     const b = brandOf(ctx, bank), t = q.trim().toLowerCase();
-    const items = productsOf(bank).filter(([, p]) => !t || (p.name + ' ' + p.short).toLowerCase().includes(t));
+    const items = productsOf(bank).filter(([id, p]) => cardMatches(ctx, id, p, t));
+    /* Not in your wallet first, closed cards last, then popular, then A–Z */
+    const groups = groupCards(items, (id, p) => (owned(id) ? 2 : 0) + (p.status === 'closed' ? 1 : 0));
     return (
       <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={S.wrap} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets stickyHeaderIndices={[0]}>
         {head(<Back c={c} label="All banks" onPress={() => { setBank(null); setQ(''); }} />)}
         <Text style={[S.h, { color: c.ink }]}>{b.name}</Text>
         <Text style={[S.sub, { color: c.muted }]}>{b.note ? b.note + '. ' : ''}Tap every card you carry.</Text>
         {productsOf(bank).length > 3 ? search(`Search ${b.short || b.name} cards`) : null}
-        <List style={{ marginTop: 14 }}>{items.map(([id], i) => cardRow(id, i, true))}</List>
+        {groups.length === 1 ? <List style={{ marginTop: 14 }}>{groups[0][1].map(([id], i) => cardRow(id, i, true))}</List>
+          : groups.map(([g, list]) => (
+            <View key={g}>
+              <Text style={[S.sec, { color: c.ink }]}>{g}</Text>
+              <List>{list.map(([id], i) => cardRow(id, i, true))}</List>
+            </View>
+          ))}
         {!items.length ? <Text style={[S.hint, { color: c.muted }]}>No {b.name} cards match “{q}”.</Text> : null}
         {request(t ? `${b.short || b.name} ${q.trim()}` : '')}
       </ScrollView>
@@ -109,7 +119,7 @@ export default function Add() {
   const bankRow = (k: string, i: number) => <Row key={k} first={i === 0} title={brandOf(ctx, k).name} onPress={() => { setBank(k); setQ(''); }}
     right={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Text style={[S.count, { color: c.muted }]}>{productsOf(k).length} card{productsOf(k).length > 1 ? 's' : ''}</Text><Icon name="chevR" color={c.muted} size={18} /></View>} />;
   const mb = t ? banks.filter(k => { const b = brandOf(ctx, k); return (b.name + ' ' + b.short + ' ' + (b.note || '')).toLowerCase().includes(t); }) : [];
-  const mc = t ? Object.entries(ctx.catalog.products).filter(([, p]) => (brandOf(ctx, p.brand).name + ' ' + p.name + ' ' + p.short).toLowerCase().includes(t)).map(([id]) => id) : [];
+  const mc = t ? Object.entries(ctx.catalog.products).filter(([id, p]) => cardMatches(ctx, id, p, t)).map(([id]) => id) : [];
   return (
     <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={S.wrap} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets stickyHeaderIndices={[0]}>
       {head(<Text style={[S.h, { color: c.ink }]}>Add cards</Text>)}
