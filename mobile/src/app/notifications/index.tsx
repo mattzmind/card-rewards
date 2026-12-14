@@ -13,7 +13,7 @@ import { dismissTask, undoCap } from '@/store/actions';
 import { useApp, useCtx } from '@/store/app';
 import { enableReminders } from '@/store/reminders';
 import { Icon } from '@/ui/icon';
-import { CloseButton, tap } from '@/ui/parts';
+import { SheetBar, tap } from '@/ui/parts';
 import { GUTTER, fonts, useColors } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
@@ -39,14 +39,12 @@ export default function Notifications() {
 
   return (
     <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={styles.wrap} stickyHeaderIndices={[0]}>
-      <View style={[styles.head, { backgroundColor: c.bg }]}>
-        <Pressable onPress={() => { tap(); router.push('/notifications/settings'); }} accessibilityLabel="Notification settings"
-          style={[styles.round, { backgroundColor: c.surface, borderColor: c.line }]}><Icon name="gear" color={c.ink} size={20} /></Pressable>
-        <Text style={[styles.title, { color: c.ink }]} accessibilityRole="header">Notifications</Text>
-        <CloseButton onPress={() => router.back()} />
-      </View>
+      {/* Same bar as Profile: gear left, title centred, X right */}
+      <SheetBar title="Notifications" onClose={() => router.back()}
+        left={<Pressable onPress={() => { tap(); router.push('/notifications/settings'); }} accessibilityLabel="Notification settings"
+          style={[styles.round, { backgroundColor: c.surface, borderColor: c.line }]}><Icon name="gear" color={c.ink} size={20} /></Pressable>} />
 
-      {list.length && !ctx.state.profile.reminders ? (
+      {list.length > 0 && !ctx.state.profile.reminders ? (
         <Pressable onPress={async () => { tap(); if (await enableReminders()) toast("Reminders on. We'll give you a heads-up before deadlines."); else router.push('/notifications/settings'); }}
           style={[styles.remind, { backgroundColor: c.surface }]}>
           <View style={[styles.ic, { backgroundColor: c.hl }]}><Icon name="bell" color={c.hlInk} size={22} /></View>
@@ -116,9 +114,7 @@ function NoticeRow({ c, n, first, unread, onPress, right }: { c: C; n: Notice; f
 
 const styles = StyleSheet.create({
   wrap: { paddingHorizontal: GUTTER, paddingBottom: 48 },
-  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 12, paddingBottom: 8, marginHorizontal: -GUTTER, paddingHorizontal: 16 },
   round: { width: 44, height: 44, borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
-  title: { fontFamily: fonts.display, fontSize: 18 },
   remind: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 20, marginTop: 10 },
   ic: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   rTitle: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 21 },
