@@ -1,5 +1,5 @@
 /* Earn: greeting, store/category search, a row of round shortcuts (favorites, most used, recent, popular), then the
-   categories your cards earn extra in (or all of them) as a list that already shows the winning rate and card. */
+   categories your cards earn extra in (or all of them) as tiles. */
 import { router, useScrollToTop } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
@@ -20,7 +20,8 @@ import { TopFade, useScrollY } from '@/ui/top-fade';
 
 /* Switched off for now (kept so they can come back): the card peeking in the hero, and "N CARDS READY" */
 /* Also off: the separate Recent chips (recents now feed the shortcuts) and the old Quick picks tile panel */
-const SHOW = { cardPeek: false, cardCount: false, recentChips: false, pickTiles: false };
+/* catList: categories as a list with the winning rate and card (off: tiles, no rates) */
+const SHOW = { cardPeek: false, cardCount: false, recentChips: false, pickTiles: false, catList: false };
 
 const greeting = () => { const h = new Date().getHours(); return h < 5 ? 'Good evening' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
 const openAnswer = (c: string, s?: string) => router.push({ pathname: '/answer', params: s ? { c, s } : { c } });
@@ -151,7 +152,7 @@ export default function Earn() {
                 return (
                   <View key={group} style={{ marginBottom: 20 }}>
                     <Text style={[styles.group, { color: c.muted }]}>{group.toUpperCase()}</Text>
-                    <List grouped>
+                    {!SHOW.catList ? <View style={styles.tiles}>{list.map(x => <Tile key={x.id} icon={x.id} label={x.label} onPress={() => openAnswer(x.id)} />)}</View> : <List grouped>
                       {list.map((x, j) => {
                         const best = rank(ctx, x)[0];
                         return <Row key={x.id} first={j === 0} icon={x.id} title={x.label} onPress={() => { tap(); openAnswer(x.id); }}
@@ -163,7 +164,7 @@ export default function Earn() {
                             <Icon name="chevR" color={c.muted} size={18} />
                           </View>} />;
                       })}
-                    </List>
+                    </List>}
                   </View>
                 );
               });
