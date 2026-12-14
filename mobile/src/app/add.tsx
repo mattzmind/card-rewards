@@ -14,6 +14,7 @@ import { enableReminders } from '@/store/reminders';
 import { CardArt } from '@/ui/card-art';
 import { CardSetupForm, type SetupDraft, draftComplete, draftOf, missingText, needsSetup } from '@/ui/card-setup';
 import { Icon } from '@/ui/icon';
+import { SwipeBack } from '@/ui/swipe-back';
 import { Button, Last4Input, List, Row, SheetBar, last4Ok, tap } from '@/ui/parts';
 import { GUTTER, fonts, useColors } from '@/ui/theme';
 import { toast } from '@/ui/toast';
@@ -96,9 +97,11 @@ export default function Add() {
     const items = productsOf(bank).filter(([id, p]) => cardMatches(ctx, id, p, t));
     /* Not in your wallet first, closed cards last, then popular, then A–Z */
     const groups = groupCards(items, (id, p) => (owned(id) ? 2 : 0) + (p.status === 'closed' ? 1 : 0));
+    const toBanks = () => { setBank(null); setQ(''); };
     return (
+      <SwipeBack key={bank} onBack={toBanks}>{/* swipe right = All banks */}
       <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={S.wrap} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets stickyHeaderIndices={[0]}>
-        {head(<Back c={c} label="All banks" onPress={() => { setBank(null); setQ(''); }} />)}
+        {head(<Back c={c} label="All banks" onPress={toBanks} />)}
         <Text style={[S.h, { color: c.ink }]}>{b.name}</Text>
         <Text style={[S.sub, { color: c.muted }]}>{b.note ? b.note + '. ' : ''}Tap every card you carry.</Text>
         {productsOf(bank).length > 3 ? search(`Search ${b.short || b.name} cards`) : null}
@@ -112,6 +115,7 @@ export default function Add() {
         {!items.length ? <Text style={[S.hint, { color: c.muted }]}>No {b.name} cards match “{q}”.</Text> : null}
         {request(t ? `${b.short || b.name} ${q.trim()}` : '')}
       </ScrollView>
+      </SwipeBack>
     );
   }
 
