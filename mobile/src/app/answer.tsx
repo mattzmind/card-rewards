@@ -60,11 +60,10 @@ export default function Answer() {
       </Pressable>
     </View>
   );
-  const context = (
-    <Text style={[styles.ctx, { color: c.muted }]}>
-      {store ? <>{store.name} counts as <Text style={styles.b}>{cat.label.toLowerCase()}</Text></> : <>Best card for <Text style={styles.b}>{cat.label.toLowerCase()}</Text></>}
-    </Text>
-  );
+  /* Under a store's name, which category it counts as; a category answer needs no line (its name is the title) */
+  const context = store ? (
+    <Text style={[styles.ctx, { color: c.muted }]}>Category: <Text style={styles.b}>{cat.label}</Text></Text>
+  ) : null;
 
   if (!r.length) {
     return (

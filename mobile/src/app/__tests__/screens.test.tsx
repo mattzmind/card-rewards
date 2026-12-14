@@ -117,12 +117,15 @@ test('Answer picks the best card and logs the lookup', async () => {
   expect(screen.getByText('Wrong card?')).toBeTruthy();
   expect(st().usage.dining).toBe(1);
   expect(st().recents[0]).toEqual({ c: 'dining', s: undefined });
+  expect(screen.queryByText(/^Category: /)).toBeNull(); // a category answer: its name is the title, no extra line
+  expect(screen.queryByText(/Spend \$100/)).toBeNull(); // hidden (SHOW.dollars)
 });
 
-test('Answer at Costco only ranks Visa cards', async () => {
+test('Answer at Costco only ranks Visa cards, and names the store\'s category', async () => {
   params.c = 'costco'; params.s = 'costco';
   await render(<Answer />);
   expect(screen.getByText(/aren’t shown/)).toBeTruthy();
+  expect(screen.getByText(/^Category: /)).toBeTruthy();
 });
 
 test('Wallet shows the summary, toolbar and cards', async () => {
