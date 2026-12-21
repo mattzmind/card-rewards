@@ -11,7 +11,7 @@ import { Alert, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, Vie
 
 import { catName } from '@/core/cats';
 import { isoToDate, qLabel, shortDate } from '@/core/dates';
-import { brandOf, capWord, dn, fmtRate, netLabel, netOf, productOf, selLabels } from '@/core/engine';
+import { brandOf, capWord, dn, fmtRate, netOf, productOf, selLabels } from '@/core/engine';
 import type { ChoiceSlot, WalletCard } from '@/core/types';
 import { type CapBonus, capBonuses } from '@/core/wallet';
 import { confirmSame, markCap, removeCards, rename, saveSetup, setField, setInactive, undoCap } from '@/store/actions';
@@ -19,11 +19,13 @@ import { useCtx } from '@/store/app';
 import { CardArt } from '@/ui/card-art';
 import { CardSetupForm, type SetupDraft, draftComplete, draftDirty, draftOf, missingText, needsSetup } from '@/ui/card-setup';
 import { Icon } from '@/ui/icon';
+import { NetworkBadge } from '@/ui/network-badge';
 import { Button, Last4Input, SheetBar, last4Ok, tap } from '@/ui/parts';
 import { GUTTER, fonts, useColors } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
-const isDefaultSel = (w: WalletCard, s: ChoiceSlot) => !(w.sel[s.id]?.opts?.length) && !!s.default;
+const SHOW = { sourceNote: false }; // the catalog's research note ("2026 calendar from …") under Terms checked
+const isDefaultSel =(w: WalletCard, s: ChoiceSlot) => !(w.sel[s.id]?.opts?.length) && !!s.default;
 
 export default function CardDetails() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -122,7 +124,10 @@ export default function CardDetails() {
                 style={[S.pencil, { backgroundColor: c.surface2 }]}><Icon name="edit" color={c.muted} size={16} /></Pressable>
             </View>
           )}
-          <Text style={S.sub}>{brand.name} {p.name} · {netLabel(netOf(ctx, w))}{w.last4 ? ` · •••• ${w.last4}` : ''}</Text>
+          <View style={S.subRow}>
+            <NetworkBadge network={netOf(ctx, w)} />
+            <Text style={[S.sub, { marginTop: 0, flexShrink: 1 }]}>{brand.name} {p.name}{w.last4 ? ` · •••• ${w.last4}` : ''}</Text>
+          </View>
           {w.inactive ? <Pill c={c} text={`Deactivated ${shortDate(isoToDate(w.inactive))}`} /> : null}
         </View>
       </View>
@@ -194,7 +199,7 @@ export default function CardDetails() {
       <Text style={[S.hint, { marginTop: 18 }]}>
         {src.checked ? `Terms checked ${isoToDate(src.checked).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}` : 'Terms not yet checked'}
         {src.url ? <Text style={{ color: c.accent }} onPress={() => Linking.openURL(src.url!)}>{'  ·  View source'}</Text> : null}
-        {src.note ? `\n${src.note}` : ''}{'\n'}Always confirm terms with your card issuer.
+        {SHOW.sourceNote && src.note ? `\n${src.note}` : ''}{'\n'}Always confirm terms with your card issuer.
       </Text>
       {footer}
     </ScrollView>
@@ -240,6 +245,7 @@ const makeStyles = (c: C) => StyleSheet.create({
   renameField: { flex: 1, fontFamily: fonts.semibold, fontSize: 18, color: c.ink, borderWidth: 1, borderColor: c.line, backgroundColor: c.surface, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 9 },
   iconBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   sub: { fontFamily: fonts.body, fontSize: 14, color: c.muted, marginTop: 2 },
+  subRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 },
   sec: { fontFamily: fonts.display, fontSize: 20, color: c.ink, marginTop: 26, marginBottom: 10 },
   capLink: { alignSelf: 'flex-start', minHeight: 32, justifyContent: 'center', marginTop: 2 },
   capLinkText: { fontFamily: fonts.semibold, fontSize: 14 },

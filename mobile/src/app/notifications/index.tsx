@@ -11,7 +11,7 @@ import { type Notice, daysUntil, inbox } from '@/core/inbox';
 import { shortDate } from '@/core/dates';
 import { dismissTask, undoCap } from '@/store/actions';
 import { useApp, useCtx } from '@/store/app';
-import { enableReminders } from '@/store/reminders';
+import { enableReminders, useRemindersOn } from '@/store/reminders';
 import { Icon } from '@/ui/icon';
 import { SheetBar, tap } from '@/ui/parts';
 import { GUTTER, fonts, useColors } from '@/ui/theme';
@@ -26,7 +26,7 @@ const KIND: Record<Notice['kind'], { icon: string; bg: string }> = {
 const UNREAD = '#f43f5e';
 
 export default function Notifications() {
-  const c = useColors(), ctx = useCtx(), update = useApp(s => s.update);
+  const c = useColors(), ctx = useCtx(), update = useApp(s => s.update), remindOn = useRemindersOn();
   const list = inbox(ctx), seen = new Set(ctx.state.seen || []);
   const anyUnread = list.some(n => !seen.has(n.id));
   const markRead = (id: string) => update(s => { if (!(s.seen || []).includes(id)) s.seen = [...(s.seen || []), id]; });
@@ -44,7 +44,7 @@ export default function Notifications() {
         left={<Pressable onPress={() => { tap(); router.push('/notifications/settings'); }} accessibilityLabel="Notification settings"
           style={[styles.round, { backgroundColor: c.surface, borderColor: c.line }]}><Icon name="gear" color={c.ink} size={20} /></Pressable>} />
 
-      {list.length > 0 && !ctx.state.profile.reminders ? (
+      {list.length > 0 && !remindOn ? (
         <Pressable onPress={async () => { tap(); if (await enableReminders()) toast("Reminders on. We'll give you a heads-up before deadlines."); else router.push('/notifications/settings'); }}
           style={[styles.remind, { backgroundColor: c.surface }]}>
           <View style={[styles.ic, { backgroundColor: c.hl }]}><Icon name="bell" color={c.hlInk} size={22} /></View>
@@ -83,8 +83,18 @@ function NoticeRow({ c, n, first, unread, onPress, right }: { c: C; n: Notice; f
   /* Swipe left: Dismiss an activation reminder, or "Not capped" to undo a cap */
   const action = n.kind === 'activate' && n.key && !n.pending ? { label: 'Dismiss', run: () => dismissTask(n.w.id, n.key!) }
     : n.kind === 'cap' && n.key ? { label: 'Not capped', run: () => undoCap(n.w.id, n.key!) } : null;
+  /* A swipe must never count as a tap (same guard as Wallet rows): ignore presses that moved, that land while the row
+     is being dragged, or while its action is open (then a tap just closes it). */
+  const start = useRef({ x: 0, y: 0 }), swiping = useRef(false), open = useRef(false);
+  const settle = (isOpen: boolean) => { open.current = isOpen; setTimeout(() => { swiping.current = false; }, 250); };
+  const onRowPress = (e: { nativeEvent: { pageX: number; pageY: number } }) => {
+    const moved = Math.abs(e.nativeEvent.pageX - start.current.x) > 8 || Math.abs(e.nativeEvent.pageY - start.current.y) > 8;
+    if (moved || swiping.current) return;
+    if (open.current) { ref.current?.close(); return; }
+    onPress();
+  };
   const row = (
-    <Pressable onPress={onPress} accessibilityLabel={`${unread ? 'Unread. ' : ''}${n.title}. ${n.body}${right ? `. ${right.label} left` : ''}`}
+    <Pressable onPressIn={e => { start.current = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY }; }} onPress={onRowPress} accessibilityLabel={`${unread ? 'Unread. ' : ''}${n.title}. ${n.body}${right ? `. ${right.label} left` : ''}`}
       style={[styles.row, { backgroundColor: c.bg }, !first && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line }]}>
       <View style={[styles.kind, { backgroundColor: k.bg }]}><Icon name={k.icon} color="#fff" size={22} strokeWidth={2.2} /></View>
       <View style={{ flex: 1, minWidth: 0 }}>
@@ -101,6 +111,8 @@ function NoticeRow({ c, n, first, unread, onPress, right }: { c: C; n: Notice; f
   if (!action) return row;
   return (
     <Swipeable ref={ref} friction={1.6} rightThreshold={50} overshootRight={false}
+      onSwipeableOpenStartDrag={() => { swiping.current = true; }} onSwipeableCloseStartDrag={() => { swiping.current = true; }}
+      onSwipeableOpen={() => settle(true)} onSwipeableClose={() => settle(false)} onSwipeableWillClose={() => settle(false)}
       renderRightActions={() => (
         <Pressable onPress={() => { tap(); ref.current?.close(); action.run(); }} style={[styles.swipe, { backgroundColor: n.kind === 'cap' ? '#0f766e' : '#b7791f' }]}
           accessibilityLabel={`${action.label}: ${n.title}`}>

@@ -150,6 +150,33 @@ export function bestFor(ctx: Ctx, w: WalletCard): BestPill[] {
   return [...pend, ...rateTiers(top.map(h => ({ rate: fmtRate(Math.round(h.r * 100) / 100) + '%', label: h.c.label.toLowerCase() })), pend.length ? 1 : MAX_TIERS)];
 }
 
+/* Wallet's stacked rates: the card's whole story, one line per rate, highest first, every bonus category at that rate,
+   then the everyday rate on "everything else". An unactivated quarterly bonus leads, flagged. (bestFor stays the short
+   version and must keep matching the web app.) */
+export function earnList(ctx: Ctx, w: WalletCard): BestPill[] {
+  const { QK } = ctx.clock;
+  const p = productOf(ctx, w.product); if (!p) return [];
+  const mult = p.type === 'cash' ? 1 : (p.cpp || 1), base = (p.base || 0) * mult;
+  const hits = visibleCats(ctx).filter(c => c.id !== 'other').map(c => { const e = evalCard(ctx, w, c, null); return e ? { c, r: Math.round((e.rate - e.extras.reduce((t, x) => t + x.extra, 0) * mult) * 100) / 100 } : null; })
+    .filter((x): x is { c: (typeof CATS)[number]; r: number } => !!x && x.r > base + 0.001)
+    .sort((a, b) => b.r - a.r || (a.c.parent ? 1 : 0) - (b.c.parent ? 1 : 0));
+  const items: { r: number; label: string }[] = [], seen = new Set<string>();
+  for (const h of hits) { const k = h.r + '|' + (h.c.parent || h.c.id); if (!seen.has(k)) { seen.add(k); items.push({ r: h.r, label: h.c.label.toLowerCase() }); } }
+  /* Bonuses with a condition (booked through the bank's travel site, online grocery…) never win a plain category, so add them by name */
+  for (const r of p.rules || []) if (r.cond && r.rate * mult > base + 0.001) items.push({ r: Math.round(r.rate * mult * 100) / 100, label: r.label.toLowerCase() });
+  items.sort((a, b) => b.r - a.r); // stable: plain categories stay ahead of conditional ones at the same rate
+  const tiers: { r: number; labels: string[] }[] = [];
+  for (const it of items) {
+    const last = tiers[tiers.length - 1];
+    if (last && last.r === it.r) { if (!last.labels.includes(it.label)) last.labels.push(it.label); } else tiers.push({ r: it.r, labels: [it.label] });
+  }
+  const q = p.rotating && p.rotating.schedule[QK];
+  const out: BestPill[] = q && !w.activated.includes(QK) ? [{ rate: fmtRate(p.rotating!.rate) + '%', label: q.label.toLowerCase() + ' · activate', warn: true }] : [];
+  for (const t of tiers) out.push({ rate: fmtRate(t.r) + '%', label: t.labels.join(', ') });
+  out.push({ rate: fmtRate(base) + '%', label: tiers.length || out.length ? 'everything else' : 'everywhere' });
+  return out;
+}
+
 /* Filter sheet rows: only the filters that make sense for this wallet */
 export interface FilterDef { k: keyof WalletFilter; icon: string; label: string; hint?: string; opts: [string, string][] }
 export function filterDefs(ctx: Ctx, multiPeople = false): FilterDef[] {

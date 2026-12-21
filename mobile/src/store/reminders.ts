@@ -1,7 +1,11 @@
 /* Schedules the deadline reminders from core/reminders.ts as local phone notifications.
-   The phone decides whether Lucro may notify (permission); Lucro only decides which activity does (profile.notify,
-   set in Notification settings). Permission is asked the first time the wallet has a card with quarterly deadlines
-   (see app/_layout.tsx). profile.reminders mirrors the permission: undefined = not asked yet, true = allowed, false = blocked. */
+   Apple's pattern: nothing is asked on its own. Reminders start off; a screen explains them first (onboarding's
+   "Never miss a 5% quarter", a card's setup, the Notifications inbox, Notification settings) and only when the person
+   taps "Turn on" does the phone show its permission prompt.
+   Two things must both be true for a reminder to fire:
+   - profile.reminders: the person's own choice (undefined = not decided, true = turned on, false = turned off / declined)
+   - the phone's permission (usePermission), re-read on launch and whenever the app comes back.
+   Every screen reads remindersOn() / useRemindersOn(), so they always agree. */
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import { Platform } from 'react-native';
@@ -9,6 +13,8 @@ import { Platform } from 'react-native';
 import { makeClock } from '@/core/dates';
 import { reminderPlan } from '@/core/reminders';
 import type { NotifyKind } from '@/core/types';
+
+import { create } from 'zustand';
 
 import { useApp } from './app';
 
@@ -33,6 +39,16 @@ export function needsReminders() {
 
 /* What the phone allows: on, can still be asked, or blocked (only the phone's Settings can turn it on) */
 export type Permission = 'on' | 'ask' | 'blocked';
+/* Last permission seen (not saved: it's re-read on launch); null until the first read */
+export const usePermission = create<{ perm: Permission | null }>(() => ({ perm: null }));
+const setPerm = (perm: Permission) => usePermission.setState({ perm });
+
+/* Reminders are on only when the person turned them on and the phone allows them */
+export const remindersOn = () => useApp.getState().state.profile.reminders === true && usePermission.getState().perm === 'on';
+export function useRemindersOn() {
+  const chose = useApp(s => s.state.profile.reminders === true), perm = usePermission(s => s.perm);
+  return chose && perm === 'on';
+}
 export async function getPermission(): Promise<Permission> {
   try {
     const p = await Notifications.getPermissionsAsync();
@@ -41,29 +57,32 @@ export async function getPermission(): Promise<Permission> {
 }
 
 /* Re-read the permission (on launch and whenever the app comes back, since it can change in the phone's Settings).
-   Once, for wallets from before Notification settings: reminders turned off with the old Profile switch
-   (reminders false while the phone allows them) become both kinds off, so nobody who opted out starts getting them. */
+   It never turns reminders on by itself: a phone that already allows Lucro (a reinstall, or after Erase all data)
+   still waits for the person to choose. */
 export async function refreshPermission(): Promise<Permission> {
   const perm = await getPermission();
-  const { state, update } = useApp.getState(), pr = state.profile;
-  const seen = perm === 'on' ? true : perm === 'blocked' ? false : pr.reminders === true ? undefined : pr.reminders;
-  if (pr.notify == null || pr.reminders !== seen) update(s => {
-    if (s.profile.notify == null) s.profile.notify = perm === 'on' && s.profile.reminders === false ? { bonus: false, picks: false } : {};
-    s.profile.reminders = seen;
-  });
+  setPerm(perm);
   return perm;
 }
 
-/* Ask the phone (when it still can); returns whether we may show notifications */
+/* Only ever called from a tap on "Turn on": shows the phone's prompt if it hasn't been answered yet.
+   Returns whether reminders are now on; false means declined or blocked (point to the phone's Settings). */
 export async function enableReminders(): Promise<boolean> {
   let ok = false;
   try {
     const cur = await Notifications.getPermissionsAsync();
-    ok = cur.granted || (await Notifications.requestPermissionsAsync({ ios: { allowAlert: true, allowSound: true, allowBadge: false } })).granted;
+    ok = cur.granted || (cur.canAskAgain && (await Notifications.requestPermissionsAsync({ ios: { allowAlert: true, allowSound: true, allowBadge: false } })).granted);
   } catch {}
-  useApp.getState().update(s => { s.profile.reminders = ok; if (s.profile.notify == null) s.profile.notify = {}; });
+  await refreshPermission();
+  useApp.getState().update(s => { s.profile.reminders = ok; if (s.profile.notify == null || !ok) s.profile.notify = {}; });
   await syncReminders();
   return ok;
+}
+
+/* The person turns reminders off in Lucro (the phone's permission stays as it is) */
+export async function disableReminders() {
+  useApp.getState().update(s => { s.profile.reminders = false; });
+  await syncReminders();
 }
 
 /* Turn one kind of reminder on or off (Notification settings) */
@@ -77,7 +96,7 @@ export async function syncReminders() {
   const { state, catalog } = useApp.getState();
   try {
     await Notifications.cancelAllScheduledNotificationsAsync();
-    if (!state.profile.reminders) return 0;
+    if (state.profile.reminders !== true || (await refreshPermission()) !== 'on') return 0;
     await makeChannels();
     const plan = reminderPlan({ state, catalog, clock: makeClock() });
     for (const r of plan) {

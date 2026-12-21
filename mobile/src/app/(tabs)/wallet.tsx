@@ -64,17 +64,17 @@ export default function Wallet() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <Animated.ScrollView ref={scrollRef} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingBottom: listPad }}>
+      <Animated.ScrollView ref={scrollRef} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingBottom: listPad, flexGrow: all.length ? undefined : 1 }}>
         <Hero style={[styles.hero, { paddingTop: insets.top + 4 }]}>
           <View style={styles.topRow}><ScreenTitle>Wallet</ScreenTitle><HeaderButtons /></View>
           <Text style={[styles.meta, { color: c.ink }]}>{act.length} CARD{act.length === 1 ? '' : 'S'}  ·  {sum.banks} BANK{sum.banks === 1 ? '' : 'S'}</Text>
         </Hero>
 
-        <View style={{ paddingHorizontal: GUTTER }}>
+        <View style={{ paddingHorizontal: GUTTER, flex: all.length ? undefined : 1 }}>
           {act.length ? (
             <>
               <QuarterCard />
-              {tip ? (
+              {tip && ctx.state.profile.showTips !== false ? (
                 <Pressable onPress={() => { tap(); router.push({ pathname: '/answer', params: { c: tip.catId } }); }}
                   style={[styles.best, { backgroundColor: c.surface }]}>
                   <Icon name="trophy" color={c.rate} size={20} />
@@ -104,10 +104,10 @@ export default function Wallet() {
           ) : null}
 
           {!all.length ? (
-            <View style={styles.empty}>
+            <View style={[styles.empty, styles.emptyCenter]}>
               <Text style={[styles.emptyH, { color: c.ink }]}>No cards yet</Text>
               <Text style={[styles.emptyP, { color: c.muted }]}>Add the cards you carry and Earn picks the best one for every purchase.</Text>
-              <Button title="Add a card" onPress={() => router.push('/add')} />
+              <View style={styles.emptyBtn}><Button title="Add a card" onPress={() => router.push('/add')} /></View>
             </View>
           ) : !active.length && nf ? (
             <View style={styles.empty}>
@@ -205,6 +205,8 @@ const styles = StyleSheet.create({
   more: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 18, paddingHorizontal: 16, minHeight: 52, marginTop: 20 },
   moreText: { flex: 1, fontFamily: fonts.semibold, fontSize: 15 },
   empty: { alignItems: 'stretch', gap: 10, paddingVertical: 36 },
+  emptyCenter: { flex: 1, justifyContent: 'center', paddingTop: 0, paddingBottom: 36 }, // no cards: centred below the header
+  emptyBtn: { alignSelf: 'center', minWidth: 180 },
   emptyH: { fontFamily: fonts.display, fontSize: 22, textAlign: 'center' },
   emptyP: { fontFamily: fonts.body, fontSize: 15, textAlign: 'center', marginBottom: 8 },
   fab: { position: 'absolute', right: 20, width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.22, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 6 },

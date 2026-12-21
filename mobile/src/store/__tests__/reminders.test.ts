@@ -1,5 +1,5 @@
 /// <reference types="jest" />
-/* Notification permission and the one-time move from the old Profile on/off switch to Notification settings. */
+/* Reminders are opt-in: the person's choice (profile.reminders) plus the phone's permission, and the phone is only asked on a tap. */
 const mem: Record<string, string> = {};
 jest.mock('expo-sqlite/kv-store', () => ({ __esModule: true, default: { getItemSync: (k: string) => mem[k] ?? null, setItemSync: (k: string, v: string) => { mem[k] = v; } } }));
 const perm = { granted: true, canAskAgain: true };
@@ -16,31 +16,59 @@ jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 import type { Profile } from '@/core/types';
 
 import { fresh, newCard, upgrade, useApp } from '../app';
-import { refreshPermission, setNotify } from '../reminders';
+import { disableReminders, enableReminders, refreshPermission, remindersOn, setNotify } from '../reminders';
 
 const pr = () => useApp.getState().state.profile;
 const start = (profile: Partial<Profile>) => useApp.getState().replace(upgrade({ ...fresh(), onboarded: true,
   wallet: ['chase_freedom_flex', 'usbank_cash_plus'].map(newCard), profile: { name: '', theme: 'system', ...profile } }));
 
-beforeEach(() => { perm.granted = true; perm.canAskAgain = true; scheduled.length = 0; });
+const notif = jest.requireMock('expo-notifications');
+beforeEach(() => { perm.granted = true; perm.canAskAgain = true; scheduled.length = 0; notif.requestPermissionsAsync.mockClear(); });
 
-test('someone who turned reminders off with the old Profile switch keeps them off', async () => {
-  start({ reminders: false });
+test('a phone that already allows Lucro does not turn reminders on by itself', async () => {
+  start({});
   expect(await refreshPermission()).toBe('on');
-  expect(pr()).toMatchObject({ reminders: true, notify: { bonus: false, picks: false } });
+  expect(pr().reminders).toBeUndefined();
+  expect(remindersOn()).toBe(false);
+  expect(scheduled).toEqual([]);
 });
 
-test('everyone else gets every kind on, once', async () => {
-  start({ reminders: true });
+test('Turn on: the phone prompt shows only then, and reminders are scheduled once allowed', async () => {
+  perm.granted = false;
+  start({});
   await refreshPermission();
-  expect(pr()).toMatchObject({ reminders: true, notify: {} });
-  /* after the move, blocking then allowing again in the phone's Settings doesn't turn kinds off */
-  perm.granted = false; perm.canAskAgain = false;
-  expect(await refreshPermission()).toBe('blocked');
+  expect(notif.requestPermissionsAsync).not.toHaveBeenCalled();
+  notif.requestPermissionsAsync.mockImplementationOnce(async () => { perm.granted = true; return perm; });
+  expect(await enableReminders()).toBe(true);
+  expect(notif.requestPermissionsAsync).toHaveBeenCalledTimes(1);
+  expect(remindersOn()).toBe(true);
+  expect(scheduled.length).toBeGreaterThan(0);
+});
+
+test('declining the prompt leaves reminders off; a blocked phone is never prompted', async () => {
+  perm.granted = false;
+  start({});
+  notif.requestPermissionsAsync.mockImplementationOnce(async () => { perm.canAskAgain = false; return perm; });
+  expect(await enableReminders()).toBe(false);
   expect(pr().reminders).toBe(false);
+  expect(await enableReminders()).toBe(false);
+  expect(notif.requestPermissionsAsync).toHaveBeenCalledTimes(1);
+});
+
+test('turning reminders off in Lucro clears what was scheduled; blocking in the phone pauses them', async () => {
+  start({ reminders: true, notify: {} });
+  await setNotify('bonus', true);
+  expect(scheduled.length).toBeGreaterThan(0);
+  perm.granted = false; perm.canAskAgain = false;
+  await refreshPermission();
+  expect(remindersOn()).toBe(false);
+  expect(pr().reminders).toBe(true); // their choice is kept for when the phone allows it again
   perm.granted = true;
   await refreshPermission();
-  expect(pr()).toMatchObject({ reminders: true, notify: {} });
+  expect(remindersOn()).toBe(true);
+  await disableReminders();
+  expect(remindersOn()).toBe(false);
+  expect(scheduled).toEqual([]);
 });
 
 test('not asked yet stays not asked', async () => {
@@ -52,6 +80,7 @@ test('not asked yet stays not asked', async () => {
 
 test('turning a kind off reschedules without it', async () => {
   start({ reminders: true, notify: {} });
+  await refreshPermission();
   await setNotify('bonus', true);
   const before = [...scheduled];
   await setNotify('bonus', false);

@@ -1,5 +1,5 @@
 /* Earn: greeting, store/category search, a row of round shortcuts (favorites, most used, recent, popular), then the
-   categories your cards earn extra in (or all of them) as tiles. */
+   categories your cards earn extra in as tiles; "See all" opens every category A to Z (app/categories.tsx). */
 import { router, useScrollToTop } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
@@ -38,8 +38,8 @@ export default function Earn() {
   const act = activeWallet(ctx), tasks = allTasks(ctx).length, name = myName(state);
   const top = act.find(w => w.pinned) || act[0];
   const vis = visibleCats(ctx), stores = ctx.catalog.stores || [];
-  const [showAll, setShowAll] = useState(false);
-  const mine = earnCats(ctx), listed = showAll ? vis : mine, picks = quickPicks(ctx);
+  /* Your categories, plus an Everything else tile (in Bills & everything else) for anywhere without a bonus */
+  const mine = earnCats(ctx), listed = [...mine, catById('other')!], picks = quickPicks(ctx);
   const everyday = mine.length ? 0 : rank(ctx, catById('other')!)[0]?.rate ?? 0;
   const recents = state.recents.filter(x => catById(x.c) && (!x.s || stores.some(s => s.id === x.s)));
   const res = q.trim() ? searchAll(ctx, q) : null;
@@ -48,7 +48,7 @@ export default function Earn() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
-    <Animated.ScrollView ref={scrollRef} onScroll={onScroll} scrollEventThrottle={16} style={{ backgroundColor: c.bg }} contentContainerStyle={{ paddingBottom: insets.bottom + 24 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentInsetAdjustmentBehavior="never">
+    <Animated.ScrollView ref={scrollRef} onScroll={onScroll} scrollEventThrottle={16} style={{ backgroundColor: c.bg }} contentContainerStyle={{ paddingBottom: insets.bottom + 24, flexGrow: act.length ? undefined : 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentInsetAdjustmentBehavior="never">
       <Hero style={[styles.hero, { paddingTop: insets.top + 4 }]}>
         <View style={styles.brandRow}>
           <ScreenTitle>Earn</ScreenTitle>
@@ -68,7 +68,7 @@ export default function Earn() {
         <View style={[styles.emptyBox, { paddingHorizontal: GUTTER }]}>
           <Text style={[styles.emptyH, { color: c.ink }]}>Add your first card</Text>
           <Text style={[styles.emptyP, { color: c.muted }]}>Lucro shows which card wins at every store. Add the cards you carry to get started.</Text>
-          <Button title="Add a card" onPress={() => router.push('/add')} />
+          <View style={styles.emptyBtn}><Button title="Add a card" onPress={() => router.push('/add')} /></View>
         </View>
       ) : (
       <View style={{ paddingHorizontal: GUTTER }}>
@@ -135,12 +135,13 @@ export default function Earn() {
               </>
             ) : null}
 
-            <SectionTitle right={<Pressable hitSlop={12} onPress={() => { tap(); setShowAll(!showAll); }} accessibilityRole="button">
-              <Text style={[styles.link, { color: c.accent }]}>{showAll ? 'Show yours' : 'Show all'}</Text></Pressable>}>{showAll ? 'All categories' : 'Your categories'}</SectionTitle>
-            {!showAll && !mine.length ? (
+            <SectionTitle right={<Pressable hitSlop={12} onPress={() => { tap(); router.push('/categories'); }} accessibilityRole="button">
+              <Text style={[styles.link, { color: c.accent }]}>See all</Text></Pressable>}>Your categories</SectionTitle>
+            {mine.length ? <Text style={[styles.note, { color: c.muted }]}>Where the cards in your wallet earn more than on everything else.</Text> : null}
+            {!mine.length ? (
               <View style={[styles.panel, { backgroundColor: c.surface, marginBottom: 20 }]}>
                 <Text style={[styles.hint, { color: c.ink, marginTop: 0 }]}>Your cards earn {fmtRate(everyday)}% everywhere, so no category beats the rest.</Text>
-                <Text style={[styles.hint, { color: c.muted }]}>Add a card with bonus categories to see where it pays more, or tap Show all to look up any store.</Text>
+                <Text style={[styles.hint, { color: c.muted }]}>Add a card with bonus categories to see where it pays more, or tap See all to look up any store.</Text>
               </View>
             ) : null}
             {(() => {
@@ -192,6 +193,7 @@ const styles = StyleSheet.create({
   search: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 14, minHeight: 52 },
   searchInput: { flex: 1, fontFamily: fonts.body, fontSize: 17, paddingVertical: 12 },
   hint: { fontFamily: fonts.body, fontSize: 14, marginTop: 12, marginHorizontal: 2 },
+  note: { fontFamily: fonts.body, fontSize: 14, lineHeight: 19, marginTop: -4, marginBottom: 14, marginHorizontal: 2 },
   panel: { borderRadius: 22, padding: 12 },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   shortcuts: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 18, marginBottom: 4, rowGap: 14 },
@@ -205,7 +207,8 @@ const styles = StyleSheet.create({
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 14, minHeight: 44 },
   chipText: { fontFamily: fonts.semibold, fontSize: 14 },
   group: { fontFamily: fonts.bold, fontSize: 12, letterSpacing: 1, marginBottom: 10, marginHorizontal: 2 },
-  emptyBox: { paddingTop: 12, gap: 10 },
+  emptyBox: { flex: 1, justifyContent: 'center', gap: 10, paddingBottom: 96 }, // no cards: centred in the space below the header, clear of the tab bar
+  emptyBtn: { alignSelf: 'center', minWidth: 180 },
   emptyH: { fontFamily: fonts.display, fontSize: 22, textAlign: 'center' },
   emptyP: { fontFamily: fonts.body, fontSize: 15, textAlign: 'center', marginBottom: 8 },
   foot: { fontFamily: fonts.body, fontSize: 12, textAlign: 'center', marginTop: 16, lineHeight: 18 },

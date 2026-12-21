@@ -10,7 +10,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { useApp } from '@/store/app';
 import { flushOutbox } from '@/store/feedback';
-import { enableReminders, listenForReminderTaps, needsReminders, refreshPermission, syncReminders } from '@/store/reminders';
+import { listenForReminderTaps, refreshPermission, syncReminders } from '@/store/reminders';
 import { useColors, useScheme } from '@/ui/theme';
 import { OpeningSplash } from '@/ui/opening';
 import { ToastHost } from '@/ui/toast';
@@ -29,19 +29,19 @@ export default function RootLayout() {
 
   useEffect(() => { if (loaded) SplashScreen.hideAsync(); }, [loaded]);
   useEffect(() => { syncCatalog(); flushOutbox(); }, [syncCatalog]);
-  /* Keep deadline reminders in step with the wallet. They're on by default: the first time the wallet has a card
-     with quarterly deadlines, ask for notification permission (unless the phone has blocked it). */
+  /* Keep scheduled reminders in step with the wallet. Lucro never asks for notification permission on its own:
+     only a tap on "Turn on" does (store/reminders.ts). */
   const wallet = useApp(s => s.state.wallet), reminders = useApp(s => s.state.profile.reminders);
   useEffect(() => {
-    if (reminders === false || !onboarded) return;
-    const t = setTimeout(() => { if (reminders) syncReminders(); else if (needsReminders()) enableReminders(); }, 800);
+    if (reminders !== true || !onboarded) return;
+    const t = setTimeout(() => { syncReminders(); }, 800);
     return () => clearTimeout(t);
   }, [wallet, reminders, onboarded]);
   useEffect(() => listenForReminderTaps(), []);
   /* The permission can change in the phone's Settings, so re-read it on launch and whenever the app comes back */
   useEffect(() => {
     refreshPermission();
-    const sub = AppState.addEventListener('change', st => { if (st === 'active') refreshPermission(); });
+    const sub = AppState.addEventListener('change', st => { if (st === 'active') refreshPermission().then(() => syncReminders()); });
     return () => sub.remove();
   }, []);
   if (!loaded) return null;
@@ -59,7 +59,7 @@ export default function RootLayout() {
           <Stack.Protected guard={onboarded}>
             <Stack.Screen name="(tabs)" />
             {/* profile and notifications are stacks of their own (subpages push inside the sheet) */}
-            {['answer', 'card/[id]', 'add', 'notifications', 'display', 'report', 'profile', 'bonuses'].map(name => (
+            {['answer', 'card/[id]', 'add', 'notifications', 'display', 'report', 'profile', 'bonuses', 'categories'].map(name => (
               <Stack.Screen key={name} name={name} options={sheet} />
             ))}
           </Stack.Protected>

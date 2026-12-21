@@ -9,10 +9,8 @@ import type { Report } from '@/core/types';
 import { useApp } from './app';
 
 /* Create one free at https://web3forms.com with the inbox that should receive feedback */
-export const FEEDBACK_KEY = '';
+export const FEEDBACK_KEY = 'cfe885a1-a459-4a25-852a-43330e1f2486';
 const ENDPOINT = 'https://api.web3forms.com/submit';
-
-export const reportLine = (r: Report) => `${r.at} | ${r.where} | ${r.card} | ${r.reason}${r.note ? ' | ' + r.note : ''}`;
 
 async function post(r: Report): Promise<boolean> {
   if (!FEEDBACK_KEY) return false;
@@ -21,8 +19,11 @@ async function post(r: Report): Promise<boolean> {
     const res = await fetch(ENDPOINT, {
       method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({
-        access_key: FEEDBACK_KEY, from_name: 'Lucro app', subject: `Lucro feedback: ${r.reason}`,
-        message: reportLine(r), where: r.where, category: r.cat, card: r.card, reason: r.reason, note: r.note,
+        access_key: FEEDBACK_KEY, from_name: 'Lucro app', subject: `Lucro feedback: ${r.reason.replace(/^Feedback:\s*/, '')}`, // general feedback reasons already start with "Feedback:"
+        /* The email lists these fields in order: their own words first, then only the details that have a value */
+        message: r.note || '(no message)', type: r.reason.replace(/^Feedback:\s*/, ''),
+        ...(r.where && r.where !== 'Lucro app' ? { where: r.where } : {}), ...(r.cat ? { category: r.cat } : {}), ...(r.card ? { card: r.card } : {}),
+        ...(r.email ? { email: r.email, replyto: r.email } : {}), // so hitting Reply in the inbox answers the user
         app: `Lucro ${Constants.expoConfig?.version || ''}`, catalog: catalog.version,
       }),
     });

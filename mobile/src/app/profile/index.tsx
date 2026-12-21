@@ -5,24 +5,24 @@ import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import * as StoreReview from 'expo-store-review';
 import { useState } from 'react';
-import { Linking, Platform, Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Linking, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { isoToDate, shortDate } from '@/core/dates';
 import { activeWallet, productOf } from '@/core/engine';
 import { notifyOn } from '@/core/reminders';
+import { usePermission, useRemindersOn } from '@/store/reminders';
 import type { Profile as P } from '@/core/types';
 import { useApp, useCtx } from '@/store/app';
 import { Avatar } from '@/ui/header-buttons';
 import { Icon } from '@/ui/icon';
 import { SITE_URL, openSite } from '@/ui/links';
-import { Footnote, GroupLabel, List, Row, SheetBar, tap } from '@/ui/parts';
+import { GroupLabel, List, Row, SheetBar, tap } from '@/ui/parts';
 import { GUTTER, fonts, useColors } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
 /* rate: turn on once Lucro is in the App Store and Google Play (and add ios.appStoreUrl to app.json) */
 /* stats: the cards / favorites / annual fees numbers on the account card */
 const SHOW = { rate: false, stats: false };
-const STALE_DAYS = 30;
 
 export default function Profile() {
   const c = useColors(), ctx = useCtx(), update = useApp(s => s.update);
@@ -33,8 +33,8 @@ export default function Profile() {
   const cards = activeWallet(ctx);
   const fees = cards.reduce((a, w) => a + (+(productOf(ctx, w.product)?.fee || 0) || 0), 0);
   const backedUp = ctx.state.backedUp ? isoToDate(ctx.state.backedUp) : null;
-  const stale = cards.length > 0 && (!backedUp || (ctx.clock.NOW.getTime() - backedUp.getTime()) / 864e5 > STALE_DAYS);
-  const notify = pr.reminders ? (notifyOn(ctx, 'bonus') || notifyOn(ctx, 'picks') ? 'On' : 'Off') : pr.reminders === false ? 'Off in Settings' : 'Off';
+  const remindOn = useRemindersOn(), perm = usePermission(s => s.perm);
+  const notify = remindOn ? (notifyOn(ctx, 'bonus') || notifyOn(ctx, 'picks') ? 'On' : 'Off') : pr.reminders === true && perm === 'blocked' ? 'Off in Settings' : 'Off';
 
   const saveName = () => {
     const old = pr.name, v = draft.trim().slice(0, 30);
@@ -52,9 +52,8 @@ export default function Profile() {
     else StoreReview.requestReview().catch(() => {});
   };
   const share = () => { tap(); Share.share({ message: `Lucro tells you which credit card to use for every purchase. ${SITE_URL}` }).catch(() => {}); };
-  const chev = (value?: string, dot?: boolean) => (
+  const chev = (value?: string) => (
     <View style={styles.right}>
-      {dot ? <View style={[styles.dot, { backgroundColor: c.warn }]} /> : null}
       {value ? <Text style={[styles.value, { color: c.muted }]}>{value}</Text> : null}
       <Icon name="chevR" color={c.muted} size={18} />
     </View>
@@ -102,14 +101,11 @@ export default function Profile() {
 
       <GroupLabel>App</GroupLabel>
       <List grouped>
-        <Row first icon="lock" title="Data & Privacy" onPress={() => go('/profile/privacy')} right={chev(undefined, stale)}
+        <Row first icon="lock" title="Data & Privacy" onPress={() => go('/profile/privacy')} right={chev()}
           sub={backedUp ? `Last backup ${shortDate(backedUp)}` : 'No backup yet'} />
         <Row icon="bell" title="Notifications" onPress={() => go('/profile/notification-settings')} right={chev(notify)} />
-        <Row icon="tag" title="Show reward rates on cards"
-          right={<Switch value={pr.showPills !== false} onValueChange={v => { tap(); update(s => { s.profile.showPills = v; }); }}
-            trackColor={{ true: '#16a34a' }} accessibilityLabel="Show reward rates on cards" />} />
+        <Row icon="wallet" title="Wallet" onPress={() => go('/profile/wallet')} right={chev()} />
       </List>
-      <Footnote>The % pills on each card in your wallet. Answers always show rates.</Footnote>
 
       <GroupLabel>Support</GroupLabel>
       <List grouped>
@@ -184,7 +180,6 @@ const styles = StyleSheet.create({
   shareText: { fontFamily: fonts.medium, fontSize: 16.5 },
   right: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   value: { fontFamily: fonts.body, fontSize: 15 },
-  dot: { width: 9, height: 9, borderRadius: 5 },
   themes: { flexDirection: 'row', gap: 10, borderRadius: 22, padding: 14 },
   themeTile: { flex: 1, alignItems: 'center', gap: 8 },
   preview: { alignSelf: 'stretch', height: 64, borderRadius: 14, overflow: 'hidden' },

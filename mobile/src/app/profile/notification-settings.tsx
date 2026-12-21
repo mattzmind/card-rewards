@@ -1,15 +1,16 @@
 /* Notification settings, pushed inside the Profile sheet (and the Notifications inbox's, via notifications/settings).
    Grouped like Profile, with a back arrow.
    The phone controls whether Lucro may notify and how (banners, sounds, Lock Screen); this screen only picks which
-   activity sends a reminder. A banner on top asks for permission, or points to the phone's Settings when it's blocked. */
+   activity sends a reminder. While reminders are off, a banner explains them and "Turn on" asks (the phone's prompt
+   only appears then), or points to the phone's Settings when it's blocked. */
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { AppState, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { notifyOn } from '@/core/reminders';
 import type { NotifyKind } from '@/core/types';
 import { useCtx } from '@/store/app';
-import { type Permission, enableReminders, refreshPermission, setNotify } from '@/store/reminders';
+import { disableReminders, enableReminders, refreshPermission, setNotify, usePermission, useRemindersOn } from '@/store/reminders';
 import { Icon } from '@/ui/icon';
 import { Button, Footnote, GroupLabel, List, Row, SheetBar, tap } from '@/ui/parts';
 import { GUTTER, fonts, useColors } from '@/ui/theme';
@@ -21,14 +22,19 @@ const KINDS: { kind: NotifyKind; icon: string; title: string; sub: string }[] = 
 
 export default function NotificationSettings() {
   const c = useColors(), ctx = useCtx();
-  const [perm, setPerm] = useState<Permission | null>(null);
+  const perm = usePermission(s => s.perm), on = useRemindersOn();
   useEffect(() => {
-    refreshPermission().then(setPerm);
-    const sub = AppState.addEventListener('change', st => { if (st === 'active') refreshPermission().then(setPerm); });
+    refreshPermission();
+    const sub = AppState.addEventListener('change', st => { if (st === 'active') refreshPermission(); });
     return () => sub.remove();
   }, []);
-  const on = perm === 'on';
-  const turnOn = async () => { await enableReminders(); setPerm(await refreshPermission()); };
+  const blocked = perm === 'blocked';
+  const turnOn = async () => { tap(); await enableReminders(); };
+  /* Turning the last kind off turns reminders off */
+  const flip = (kind: NotifyKind, v: boolean) => {
+    tap(); setNotify(kind, v);
+    if (!v && KINDS.every(k => k.kind === kind || !notifyOn(ctx, k.kind))) disableReminders();
+  };
   const openSettings = () => { tap(); Linking.openSettings().catch(() => {}); };
 
   return (
@@ -40,14 +46,14 @@ export default function NotificationSettings() {
           <View style={styles.bannerHead}>
             <View style={[styles.ic, { backgroundColor: c.hl }]}><Icon name="bell" color={c.hlInk} size={22} /></View>
             <View style={{ flex: 1 }}>
-              <Text style={[styles.bannerH, { color: c.ink }]}>{perm === 'ask' ? 'Get a heads-up before deadlines' : 'Notifications are off for Lucro'}</Text>
+              <Text style={[styles.bannerH, { color: c.ink }]}>{!blocked ? 'Get a heads-up before deadlines' : 'Notifications are off for Lucro'}</Text>
               <Text style={[styles.bannerP, { color: c.muted }]}>
-                {perm === 'ask' ? 'Lucro reminds you before bonuses need activating and category picks are due.'
+                {!blocked ? 'Lucro reminds you before bonuses need activating and category picks are due.'
                   : 'Turn them on in your phone’s Settings to get reminders before bonuses and picks are due.'}
               </Text>
             </View>
           </View>
-          <Button kind="lime" title={perm === 'ask' ? 'Turn on' : 'Open Settings'} onPress={perm === 'ask' ? turnOn : openSettings} />
+          <Button kind="lime" title={!blocked ? 'Turn on' : 'Open Settings'} onPress={!blocked ? turnOn : openSettings} />
         </View>
       ) : null}
 
@@ -55,7 +61,7 @@ export default function NotificationSettings() {
       <List grouped style={!on ? { opacity: 0.5 } : undefined}>
         {KINDS.map((k, i) => (
           <Row key={k.kind} first={i === 0} icon={k.icon} title={k.title} sub={k.sub}
-            right={<Switch value={on && notifyOn(ctx, k.kind)} disabled={!on} onValueChange={v => { tap(); setNotify(k.kind, v); }}
+            right={<Switch value={on && notifyOn(ctx, k.kind)} disabled={!on} onValueChange={v => flip(k.kind, v)}
               trackColor={{ true: '#16a34a' }} accessibilityLabel={k.title} />} />
         ))}
       </List>

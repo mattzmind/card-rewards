@@ -155,9 +155,11 @@ export function addCard(product: string, opts: { nickname?: string; last4?: stri
 }
 
 export const REASONS = ['Another card earns more here', "This card isn't accepted here", 'The store is in the wrong category', 'The rate shown is wrong'];
-/* Feedback is emailed to the Lucro team (store/feedback.ts); it isn't kept on the phone */
-export function addReport(r: Omit<Report, 'at'>, thanks = 'Thanks! Your feedback was sent') {
-  sendFeedback({ at: iso(new Date()), ...r });
-  buzz(); toast(thanks);
+/* Feedback is emailed to the Lucro team (store/feedback.ts). The toast says what really happened: sent, or saved on
+   the phone to go out on a later launch (offline, or no key yet). */
+export async function addReport(r: Omit<Report, 'at'>, thanks = 'Thanks! Your feedback was sent') {
+  buzz();
+  const sent = await sendFeedback({ at: iso(new Date()), ...r });
+  toast(sent ? thanks : 'Saved. It will send the next time Lucro opens online');
 }
 export const rateText = (r: number) => fmtRate(r) + '%';

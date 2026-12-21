@@ -11,7 +11,7 @@ import { dn, fmtRate, rank } from '@/core/engine';
 import { REASONS, addReport } from '@/store/actions';
 import { useCtx } from '@/store/app';
 import { Icon } from '@/ui/icon';
-import { Button, List, Row, SheetBar, tap } from '@/ui/parts';
+import { Button, List, Row, SheetBar, tap, useDoneBar } from '@/ui/parts';
 import { GUTTER, fonts, useColors } from '@/ui/theme';
 
 export default function Report() {
@@ -24,6 +24,7 @@ export default function Report() {
 
 function WrongCard({ catId, storeId }: { catId: string; storeId?: string }) {
   const c = useColors(), ctx = useCtx();
+  const [kb, doneBar] = useDoneBar(); // iOS Done bar above the keyboard; Return still makes a new line
   const [reason, setReason] = useState(0), [note, setNote] = useState('');
   const cat = catById(catId), store = storeId ? (ctx.catalog.stores || []).find(x => x.id === storeId) : null;
   if (!cat) return null;
@@ -33,7 +34,7 @@ function WrongCard({ catId, storeId }: { catId: string; storeId?: string }) {
     router.back();
   };
   return (
-    <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets stickyHeaderIndices={[0]}>
+    <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets stickyHeaderIndices={[0]}>
       <SheetBar onClose={() => router.back()} />
       <Text style={[styles.h, { color: c.ink }]}>What went wrong?</Text>
       <Text style={[styles.sub, { color: c.muted }]}>Your report goes straight to the Lucro team so we can fix the card data.</Text>
@@ -47,18 +48,20 @@ function WrongCard({ catId, storeId }: { catId: string; storeId?: string }) {
         ))}
       </View>
       <Text style={[styles.label, { color: c.muted }]}>Details (optional)</Text>
-      <TextInput value={note} onChangeText={setNote} multiline placeholder="For example: Costco charged this as gas, not warehouse" placeholderTextColor={c.muted}
+      <TextInput inputAccessoryViewID={kb} value={note} onChangeText={setNote} multiline placeholder="For example: Costco charged this as gas, not warehouse" placeholderTextColor={c.muted}
         style={[styles.field, styles.multi, { color: c.ink, backgroundColor: c.surface, borderColor: c.line }]} />
       <View style={{ marginTop: 18, gap: 4 }}>
         <Button title="Submit feedback" onPress={submit} />
         <Button kind="ghost" title="Cancel" onPress={() => router.back()} />
       </View>
+      {doneBar /* outside the sticky header index */}
     </ScrollView>
   );
 }
 
 function RequestStore({ name: initial }: { name: string }) {
   const c = useColors();
+  const [kb, doneBar] = useDoneBar(); // iOS Done bar above the keyboard; Return still makes a new line
   const [name, setName] = useState(initial), [note, setNote] = useState('');
   const [cat, setCat] = useState(''), [find, setFind] = useState('');
   const picked = catById(cat), f = find.trim().toLowerCase();
@@ -69,17 +72,17 @@ function RequestStore({ name: initial }: { name: string }) {
     router.back();
   };
   return (
-    <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets stickyHeaderIndices={[0]}>
+    <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets stickyHeaderIndices={[0]}>
       <SheetBar onClose={() => router.back()} />
       <Text style={[styles.h, { color: c.ink }]}>Request a store</Text>
       <Text style={[styles.sub, { color: c.muted }]}>Tell us which store or restaurant is missing. Your request goes straight to the Lucro team.</Text>
       <Text style={[styles.label, { color: c.muted, marginTop: 0 }]}>Store name</Text>
-      <TextInput value={name} onChangeText={setName} placeholder="For example: Rosa's Taqueria" placeholderTextColor={c.muted} autoCorrect={false} returnKeyType="next"
+      <TextInput inputAccessoryViewID={kb} value={name} onChangeText={setName} placeholder="For example: Rosa's Taqueria" placeholderTextColor={c.muted} autoCorrect={false} returnKeyType="next"
         style={[styles.field, { color: c.ink, backgroundColor: c.surface, borderColor: c.line }]} />
       <Text style={[styles.label, { color: c.muted }]}>Category{picked ? `: ${picked.label}` : ''}</Text>
       <View style={[styles.search, { backgroundColor: c.surface, borderColor: c.line }]}>
         <Icon name="search" color={c.muted} size={20} />
-        <TextInput value={find} onChangeText={setFind} placeholder="Search categories" placeholderTextColor={c.muted} autoCorrect={false}
+        <TextInput inputAccessoryViewID={kb} value={find} onChangeText={setFind} placeholder="Search categories" placeholderTextColor={c.muted} autoCorrect={false}
           clearButtonMode="while-editing" style={[styles.searchInput, { color: c.ink }]} />
       </View>
       <List style={styles.catList}>
@@ -91,12 +94,13 @@ function RequestStore({ name: initial }: { name: string }) {
         </ScrollView>
       </List>
       <Text style={[styles.label, { color: c.muted }]}>City and what they sell (optional)</Text>
-      <TextInput value={note} onChangeText={setNote} multiline placeholder="For example: Austin, TX. Family-owned Mexican restaurant" placeholderTextColor={c.muted}
+      <TextInput inputAccessoryViewID={kb} value={note} onChangeText={setNote} multiline placeholder="For example: Austin, TX. Family-owned Mexican restaurant" placeholderTextColor={c.muted}
         style={[styles.field, styles.multi, { color: c.ink, backgroundColor: c.surface, borderColor: c.line }]} />
       <View style={{ marginTop: 18, gap: 4 }}>
         <Button title="Send request" onPress={submit} disabled={!name.trim()} />
         <Button kind="ghost" title="Cancel" onPress={() => router.back()} />
       </View>
+      {doneBar /* outside the sticky header index */}
     </ScrollView>
   );
 }
@@ -104,6 +108,7 @@ function RequestStore({ name: initial }: { name: string }) {
 /* A card that isn't in the catalog yet (e.g. a credit union card) */
 function RequestCard({ name: initial }: { name: string }) {
   const c = useColors();
+  const [kb, doneBar] = useDoneBar(); // iOS Done bar above the keyboard; Return still makes a new line
   const [name, setName] = useState(initial), [bank, setBank] = useState(''), [note, setNote] = useState('');
   const submit = () => {
     addReport({ where: bank.trim() || 'Bank not given', cat: '', card: name.trim(), reason: 'Please add this card', note: note.trim() }, 'Thanks! Your request was sent');
@@ -111,37 +116,43 @@ function RequestCard({ name: initial }: { name: string }) {
   };
   const field = [styles.field, { color: c.ink, backgroundColor: c.surface, borderColor: c.line }];
   return (
-    <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets stickyHeaderIndices={[0]}>
+    <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets stickyHeaderIndices={[0]}>
       <SheetBar onClose={() => router.back()} />
       <Text style={[styles.h, { color: c.ink }]}>Request a card</Text>
       <Text style={[styles.sub, { color: c.muted }]}>Tell us which card is missing and we’ll add its rewards to Lucro. Your request goes straight to the Lucro team.</Text>
       <Text style={[styles.label, { color: c.muted, marginTop: 0 }]}>Card name</Text>
-      <TextInput value={name} onChangeText={setName} placeholder="For example: Diamond Preferred" placeholderTextColor={c.muted} autoCorrect={false} returnKeyType="next" style={field} />
+      <TextInput inputAccessoryViewID={kb} value={name} onChangeText={setName} placeholder="For example: Diamond Preferred" placeholderTextColor={c.muted} autoCorrect={false} returnKeyType="next" style={field} />
       <Text style={[styles.label, { color: c.muted }]}>Bank (optional)</Text>
-      <TextInput value={bank} onChangeText={setBank} placeholder="For example: Citi" placeholderTextColor={c.muted} autoCorrect={false} returnKeyType="next" style={field} />
+      <TextInput inputAccessoryViewID={kb} value={bank} onChangeText={setBank} placeholder="For example: Citi" placeholderTextColor={c.muted} autoCorrect={false} returnKeyType="next" style={field} />
       <Text style={[styles.label, { color: c.muted }]}>What it earns, if you know (optional)</Text>
-      <TextInput value={note} onChangeText={setNote} multiline placeholder="For example: 3% at grocery stores, 1% everything else" placeholderTextColor={c.muted}
+      <TextInput inputAccessoryViewID={kb} value={note} onChangeText={setNote} multiline placeholder="For example: 3% at grocery stores, 1% everything else" placeholderTextColor={c.muted}
         style={[...field, styles.multi]} />
       <Text style={[styles.sub, { color: c.muted, fontSize: 13, marginTop: 10 }]}>Never include your card number.</Text>
       <View style={{ marginTop: 8, gap: 4 }}>
         <Button title="Send request" onPress={submit} disabled={!name.trim()} />
         <Button kind="ghost" title="Cancel" onPress={() => router.back()} />
       </View>
+      {doneBar /* outside the sticky header index */}
     </ScrollView>
   );
 }
 
 /* Anything else: an idea, a problem, a question (from Profile) */
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const TOPICS = ['An idea', 'Something isn’t working', 'Something else'];
 function General() {
   const c = useColors();
+  const [kb, doneBar] = useDoneBar(); // iOS Done bar above the keyboard; Return still makes a new line
   const [topic, setTopic] = useState(0), [note, setNote] = useState('');
+  const [reply, setReply] = useState(false), [email, setEmail] = useState('');
+  const mail = email.trim(), badMail = reply && !!mail && !EMAIL.test(mail);
   const submit = () => {
-    addReport({ where: 'Lucro app', cat: '', card: '', reason: `Feedback: ${TOPICS[topic]}`, note: note.trim() }, 'Thanks! Your feedback was sent');
+    addReport({ where: 'Lucro app', cat: '', card: '', reason: `Feedback: ${TOPICS[topic]}`, note: note.trim(), ...(reply && mail ? { email: mail } : {}) },
+      reply && mail ? 'Thanks! We’ll reply by email' : 'Thanks! Your feedback was sent');
     router.back();
   };
   return (
-    <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets stickyHeaderIndices={[0]}>
+    <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets stickyHeaderIndices={[0]}>
       <SheetBar onClose={() => router.back()} />
       <Text style={[styles.h, { color: c.ink }]}>Send feedback</Text>
       <Text style={[styles.sub, { color: c.muted }]}>Tell us what would make Lucro better. It goes straight to the Lucro team.</Text>
@@ -155,13 +166,29 @@ function General() {
         ))}
       </View>
       <Text style={[styles.label, { color: c.muted }]}>Your message</Text>
-      <TextInput value={note} onChangeText={setNote} multiline placeholder="For example: I’d love a widget for my Home Screen" placeholderTextColor={c.muted}
+      <TextInput inputAccessoryViewID={kb} value={note} onChangeText={setNote} multiline placeholder="For example: I’d love a widget for my Home Screen" placeholderTextColor={c.muted}
         style={[styles.field, styles.multi, { color: c.ink, backgroundColor: c.surface, borderColor: c.line }]} />
-      <Text style={[styles.sub, { color: c.muted, fontSize: 13, marginTop: 10 }]}>Never include card numbers. Add your email in the message if you’d like a reply.</Text>
+      <Pressable onPress={() => { tap(); setReply(v => !v); }} accessibilityRole="checkbox" accessibilityState={{ checked: reply }}
+        style={[styles.radio, { marginTop: 14, backgroundColor: c.surface, borderColor: reply ? c.accent : c.line }]}>
+        <View style={[styles.box, { borderColor: reply ? c.accent : c.line, backgroundColor: reply ? c.accent : 'transparent' }]}>{reply ? <Icon name="check" color={c.bg} size={14} strokeWidth={3} /> : null}</View>
+        <Text style={[styles.radioText, { color: c.ink }]}>Email me back</Text>
+      </Pressable>
+      {reply ? (
+        <>
+          <TextInput inputAccessoryViewID={kb} value={email} onChangeText={setEmail} placeholder="you@example.com" placeholderTextColor={c.muted} keyboardType="email-address" textContentType="emailAddress"
+            autoComplete="email" autoCapitalize="none" autoCorrect={false} accessibilityLabel="Your email"
+            style={[styles.field, { marginTop: 8, color: c.ink, backgroundColor: c.surface, borderColor: badMail ? c.danger : c.line }]} />
+          <Text style={[styles.sub, { color: badMail ? c.danger : c.muted, fontSize: 13, marginTop: 6, marginBottom: 0 }]}>
+            {badMail ? 'That email doesn’t look right.' : 'Only used to answer this message. It isn’t saved in Lucro.'}
+          </Text>
+        </>
+      ) : null}
+      <Text style={[styles.sub, { color: c.muted, fontSize: 13, marginTop: 10 }]}>Never include card numbers.</Text>
       <View style={{ marginTop: 8, gap: 4 }}>
-        <Button title="Send" onPress={submit} disabled={!note.trim()} />
+        <Button title="Send" onPress={submit} disabled={!note.trim() || badMail || (reply && !mail)} />
         <Button kind="ghost" title="Cancel" onPress={() => router.back()} />
       </View>
+      {doneBar /* outside the sticky header index */}
     </ScrollView>
   );
 }
@@ -172,6 +199,7 @@ const styles = StyleSheet.create({
   sub: { fontFamily: fonts.body, fontSize: 15, marginTop: 4, marginBottom: 16 },
   radio: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderRadius: 14, paddingHorizontal: 14, minHeight: 52 },
   dot: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  box: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   dotIn: { width: 10, height: 10, borderRadius: 5 },
   radioText: { flex: 1, fontFamily: fonts.medium, fontSize: 15 },
   label: { fontFamily: fonts.semibold, fontSize: 13, marginTop: 18, marginBottom: 8 },

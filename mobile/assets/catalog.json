@@ -1,5 +1,5 @@
 {
- "version": "2026.12.11",
+ "version": "2026.12.20",
  "updated": "2026-09-29",
  "brands": {
   "amex": {
@@ -1087,6 +1087,15 @@
       ],
       "label": "Restaurants, entertainment & utilities",
       "opens": "2026-09-01"
+     },
+     "2027-Q1": {
+      "cats": [
+        "grocery",
+        "home",
+        "department"
+      ],
+      "label": "Grocery stores, home improvement & department stores",
+      "opens": "2026-12-20"
      }
     }
    },
@@ -3198,6 +3207,15 @@
       ],
       "label": "Restaurants, entertainment & utilities",
       "opens": "2026-09-01"
+     },
+     "2027-Q1": {
+      "cats": [
+        "grocery",
+        "home",
+        "department"
+      ],
+      "label": "Grocery stores, home improvement & department stores",
+      "opens": "2026-12-20"
      }
     }
    },
@@ -3255,6 +3273,15 @@
       ],
       "label": "Restaurants, entertainment & utilities",
       "opens": "2026-09-01"
+     },
+     "2027-Q1": {
+      "cats": [
+        "grocery",
+        "home",
+        "department"
+      ],
+      "label": "Grocery stores, home improvement & department stores",
+      "opens": "2026-12-20"
      }
     }
    },

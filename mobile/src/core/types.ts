@@ -77,7 +77,7 @@ export interface Category {
 }
 
 export interface Promo { extra: number; until: string; label?: string; opened?: string; src?: string }
-export interface Report { at: string; where: string; cat: string; card: string; reason: string; note: string }
+export interface Report { at: string; where: string; cat: string; card: string; reason: string; note: string; email?: string } // email: only if they asked for a reply
 export interface WalletCard {
   id: string;
   product: string;
@@ -100,12 +100,17 @@ export interface WalletCard {
   pending?: string | null;
 }
 
-/* reminders: notification permission as last seen (undefined = never asked, true = allowed, false = blocked).
+/* reminders: the person's own choice (undefined = not decided, true = turned on, false = turned off or declined).
+   Reminders fire only when this is true AND the phone allows them (store/reminders.ts).
    notify: which activity sends a reminder (Notification settings); a missing key means on. */
 export type NotifyKind = 'bonus' | 'picks';
 export interface Profile {
   name: string; theme: 'system' | 'light' | 'dark'; splash?: boolean; since?: string; reminders?: boolean; notify?: Partial<Record<NotifyKind, boolean>>;
-  showPills?: boolean; // reward-rate pills on wallet cards; unset = on
+  /* Profile > Wallet: what each wallet card shows; unset = on */
+  showPills?: boolean;   // reward-rate pills
+  showNetwork?: boolean; // network logo (Visa, Mastercard…)
+  showLast4?: boolean;   // •••• 1234
+  showTips?: boolean;    // the Tip banner above the list
 }
 export interface AppState {
   people: { id: string; name: string }[];
@@ -117,7 +122,7 @@ export interface AppState {
   favs: string[];
   profile: Profile;
   onboarded?: boolean;
-  welcome?: boolean;     // set when onboarding finishes; the welcome animation plays once and clears it
+  welcome?: boolean;     // set when onboarding finishes; the hand-off animation to Earn (ui/welcome) plays once and clears it
   seen?: string[];       // notification ids already opened (no unread dot); see core/inbox.ts
   backedUp?: string;
   view?: WalletView;

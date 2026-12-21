@@ -47,9 +47,11 @@ test('past dates are never scheduled', () => {
 
 test('Discover (activate before you spend, no retro deadline) reminds before quarter end', () => {
   const plan = reminderPlan(ctxAt('2026-10-04T12:00:00', [card('w2', 'discover_it_cash_back', { activated: ['2026-Q4'] })]));
-  expect(plan).toEqual([]);
+  const q4 = (p: typeof plan) => p.filter(r => r.id.endsWith(':2026-Q4'));
+  expect(q4(plan)).toEqual([]);
+  expect(plan[0]).toMatchObject({ id: 'open:w2:2027-Q1', title: 'Activate your Q1 2027 bonus' }); // next quarter: on the day it opens
   const off = reminderPlan(ctxAt('2026-11-20T12:00:00', [card('w2', 'discover_it_cash_back')]));
-  expect(off.map(r => r.date.toDateString())).toEqual([new Date(2026, 11, 24).toDateString(), new Date(2026, 11, 30).toDateString()]);
+  expect(q4(off).map(r => r.date.toDateString())).toEqual([new Date(2026, 11, 24).toDateString(), new Date(2026, 11, 30).toDateString()]);
 });
 
 test('quarterly picks: 15 and 3 days before quarter end and on day one, until confirmed for next quarter', () => {

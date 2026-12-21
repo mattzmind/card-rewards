@@ -75,7 +75,8 @@ export function Tile({ icon, label, onPress, wide, width }: { icon: string; labe
     <Pressable onPress={() => { tap(); onPress(); }}
       style={({ pressed }) => [styles.tile, wide && styles.tileWide, width != null && { width, flexBasis: width, flexGrow: 0 }, { backgroundColor: c.surface, borderColor: c.line, transform: [{ scale: pressed ? 0.97 : 1 }] }]}>
       <Icon name={icon} color={c.accent} size={wide ? 26 : 24} />
-      <Text style={[styles.tileLabel, { color: c.ink }]} numberOfLines={2}>{label}</Text>
+      {/* One long word (Entertainment) shrinks a little to stay whole instead of breaking mid-word */}
+      <Text style={[styles.tileLabel, { color: c.ink }]} numberOfLines={/s/.test(label) ? 2 : 1} adjustsFontSizeToFit minimumFontScale={0.8}>{label}</Text>
     </Pressable>
   );
 }
@@ -132,23 +133,32 @@ export function SheetBar({ onClose, onBack, left, bg, title }: { onClose?: () =>
    erases it in one tap, and a Done bar sits above the number pad, which has no return key of its own. */
 export const last4Ok = (v: string) => v.length === 0 || v.length === 4;
 let doneBarSeq = 0;
+/* iOS's standard Done bar above the keyboard: a field opts in with inputAccessoryViewID={id}. Return keeps its own job
+   (new line in a multi-line field), Done just closes the keyboard. Android has its own Back key, so nothing is drawn there. */
+export function useDoneBar(): [string | undefined, ReactNode] {
+  const c = useColors();
+  const [id] = useState(() => `done-${++doneBarSeq}`);
+  if (Platform.OS !== 'ios') return [undefined, null];
+  return [id, (
+    <InputAccessoryView nativeID={id} key={id}>
+      <View style={[styles.doneBar, { backgroundColor: c.surface2, borderTopColor: c.line }]}>
+        <Pressable onPress={() => Keyboard.dismiss()} hitSlop={10} accessibilityRole="button" accessibilityLabel="Done" style={styles.doneBtn}>
+          <Text style={[styles.doneText, { color: c.accent }]}>Done</Text>
+        </Pressable>
+      </View>
+    </InputAccessoryView>
+  )];
+}
+
 export function Last4Input({ value, onChangeText, style }: { value: string; onChangeText: (v: string) => void; style?: TextStyle | TextStyle[] }) {
   const c = useColors();
-  const [barId] = useState(() => `last4-done-${++doneBarSeq}`);
+  const [barId, doneBar] = useDoneBar();
   return (
     <View>
       <TextInput value={value} onChangeText={v => onChangeText(v.replace(/\D/g, '').slice(0, 4))} keyboardType="number-pad" maxLength={4}
         placeholder="0000" placeholderTextColor={c.muted + '99'} accessibilityLabel="Last 4 digits" returnKeyType="done" clearButtonMode="while-editing"
-        inputAccessoryViewID={Platform.OS === 'ios' ? barId : undefined} style={[style, !value && styles.last4Empty]} />
-      {Platform.OS === 'ios' ? (
-        <InputAccessoryView nativeID={barId}>
-          <View style={[styles.doneBar, { backgroundColor: c.surface2, borderTopColor: c.line }]}>
-            <Pressable onPress={() => Keyboard.dismiss()} hitSlop={10} accessibilityRole="button" accessibilityLabel="Done" style={styles.doneBtn}>
-              <Text style={[styles.doneText, { color: c.accent }]}>Done</Text>
-            </Pressable>
-          </View>
-        </InputAccessoryView>
-      ) : null}
+        inputAccessoryViewID={barId} style={[style, !value && styles.last4Empty]} />
+      {doneBar}
     </View>
   );
 }
@@ -177,7 +187,7 @@ const styles = StyleSheet.create({
   rowMain: { flex: 1, minWidth: 0, gap: 1 },
   rowTitle: { fontFamily: fonts.semibold, fontSize: 16 },
   rowSub: { fontFamily: fonts.body, fontSize: 13 },
-  tile: { flexBasis: '31%', flexGrow: 1, minHeight: 88, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center', gap: 6, padding: 10 },
+  tile: { flexBasis: '31%', flexGrow: 1, minHeight: 88, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10, paddingHorizontal: 6 },
   tileWide: { flexBasis: '46%', flexDirection: 'row', gap: 12, minHeight: 80 },
   tileLabel: { fontFamily: fonts.semibold, fontSize: 14, textAlign: 'center' },
   btn: { minHeight: 52, borderRadius: 14, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18 },

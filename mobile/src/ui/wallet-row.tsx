@@ -1,17 +1,18 @@
-/* One card in the Wallet list. Swipe right: Pin / Edit. Swipe left: Deactivate (or Reactivate) / Delete.
+/* One card in the Wallet list, with every rate it earns stacked one pill per line. Swipe right: Pin / Edit. Swipe left: Deactivate (or Reactivate) / Delete.
    Tap opens the card's details. */
 import { router } from 'expo-router';
 import { useRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 
-import { brandOf, dn, fmtRate, netLabel, netOf, productOf, tasksFor } from '@/core/engine';
+import { brandOf, dn, fmtRate, netOf, productOf, tasksFor } from '@/core/engine';
 import type { WalletCard } from '@/core/types';
-import { bestFor, capShort, capsFor, deactivatedLabel, topRate } from '@/core/wallet';
+import { capShort, capsFor, deactivatedLabel, earnList, topRate } from '@/core/wallet';
 import { removeCards, setInactive, togglePin } from '@/store/actions';
 import { useCtx } from '@/store/app';
 
 import { Icon } from './icon';
+import { NetworkBadge } from './network-badge';
 import { tap } from './parts';
 import { fonts, useColors } from './theme';
 
@@ -22,8 +23,8 @@ export function WalletRow({ w, showRate, showLast4, first }: { w: WalletCard; sh
   const p = productOf(ctx, w.product), name = dn(ctx, w);
   const needs = !w.inactive && tasksFor(ctx, w).length > 0;
   const sub = w.inactive ? deactivatedLabel(ctx, w) : (w.nickname && p) || !p ? (p ? `${brandOf(ctx, p.brand).name} ${p.name}` : 'Not in the catalog') : '';
-  const pillsOn = !w.inactive && !!p && ctx.state.profile.showPills !== false; // Profile > Display
-  const pills = pillsOn ? bestFor(ctx, w) : [];
+  const pr = ctx.state.profile, pillsOn = !w.inactive && !!p && pr.showPills !== false; // Profile > Wallet
+  const pills = pillsOn ? earnList(ctx, w) : []; // the whole story, one rate per line
   const caps = pillsOn ? capsFor(ctx, w) : []; // bonuses marked as capped: shown greyed after the live pills
   const close = () => ref.current?.close();
   /* A swipe must never count as a tap: ignore presses that moved, that happen while the row is
@@ -74,7 +75,7 @@ export function WalletRow({ w, showRate, showLast4, first }: { w: WalletCard; sh
             <View style={styles.pills}>
               {pills.map(b => (
                 <View key={b.label} style={[styles.pill, { backgroundColor: b.warn ? c.warnBg : c.surface2 }]}>
-                  <Text style={[styles.pillText, { color: b.warn ? c.warn : c.ink }]} numberOfLines={1}><Text style={{ fontFamily: fonts.bold }}>{b.rate}</Text> {b.label.replace(/\s*\([^)]*\)/g, '')}</Text>
+                  <Text style={[styles.pillText, { color: b.warn ? c.warn : c.ink }]} numberOfLines={2}><Text style={{ fontFamily: fonts.bold }}>{b.rate}</Text> {b.label.replace(/\s*\([^)]*\)/g, '')}</Text>
                 </View>
               ))}
               {caps.map(b => (
@@ -85,8 +86,8 @@ export function WalletRow({ w, showRate, showLast4, first }: { w: WalletCard; sh
             </View>
           ) : null}
           <View style={styles.meta}>
-            {p ? <Text style={[styles.net, { color: c.ink, borderColor: c.line }]}>{netLabel(netOf(ctx, w)).toUpperCase()}</Text> : null}
-            {showLast4 && w.last4 ? <Text style={[styles.last4, { color: c.muted }]}>{'•••• ' + w.last4}</Text> : null}
+            {p && pr.showNetwork !== false ? <NetworkBadge network={netOf(ctx, w)} /> : null}
+            {showLast4 && pr.showLast4 !== false && w.last4 ? <Text style={[styles.last4, { color: c.muted }]}>{'•••• ' + w.last4}</Text> : null}
           </View>
         </View>
         {showRate && !w.inactive && p ? (
@@ -107,13 +108,12 @@ const styles = StyleSheet.create({
   title: { fontFamily: fonts.semibold, fontSize: 17, flexShrink: 1 },
   dot: { width: 8, height: 8, borderRadius: 4 },
   sub: { fontFamily: fonts.body, fontSize: 13 },
-  pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },
+  pills: { alignItems: 'flex-start', gap: 5, marginTop: 6 }, // stacked: one pill per line
   pill: { borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3, maxWidth: '100%', flexShrink: 1 },
   pillText: { fontFamily: fonts.medium, fontSize: 14.5 },
   capPill: { backgroundColor: 'transparent', borderWidth: StyleSheet.hairlineWidth },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 5 },
   last4: { fontFamily: fonts.body, fontSize: 15 },
-  net: { fontFamily: fonts.bold, fontSize: 12.5, letterSpacing: 0.6, borderWidth: StyleSheet.hairlineWidth, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 1, overflow: 'hidden' },
   top: { alignItems: 'flex-end' },
   upTo: { fontFamily: fonts.semibold, fontSize: 11 },
   rate: { fontFamily: fonts.display, fontSize: 24, letterSpacing: -0.4 },

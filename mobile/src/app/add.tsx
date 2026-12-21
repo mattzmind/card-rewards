@@ -2,36 +2,34 @@
    which logo) → "Added" splash → a setup page for each new card that has categories to pick or a bonus
    to activate → back to the wallet. Cards that aren't listed can be requested. */
 import { router } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { cardMatches, groupCards, nameInBank } from '@/core/card-search';
 import { brandOf, capWord, dn, netLabel, productOf } from '@/core/engine';
 import { addCard, saveSetup, setInactive } from '@/store/actions';
-import { useApp, useCtx } from '@/store/app';
-import { enableReminders } from '@/store/reminders';
+import { useCtx } from '@/store/app';
+import { enableReminders, useRemindersOn } from '@/store/reminders';
+import { BankTiles, banksBySize } from '@/ui/bank-tiles';
 import { CardArt } from '@/ui/card-art';
 import { CardSetupForm, type SetupDraft, draftComplete, draftOf, missingText, needsSetup } from '@/ui/card-setup';
 import { Icon } from '@/ui/icon';
-import { SwipeBack } from '@/ui/swipe-back';
 import { Button, Last4Input, List, Row, SheetBar, last4Ok, tap } from '@/ui/parts';
 import { GUTTER, fonts, useColors } from '@/ui/theme';
 import { toast } from '@/ui/toast';
 
-const POPULAR_BRANDS = ['chase', 'amex', 'capone', 'citi', 'discover', 'boa', 'wells', 'usbank'];
 type C = ReturnType<typeof useColors>;
 interface Extra { last4: string; net?: string }
 
 export default function Add() {
   const c = useColors(), ctx = useCtx();
-  const [q, setQ] = useState(''), [bank, setBank] = useState<string | null>(null);
+  const [q, setQ] = useState(''), [bank, setBank] = useState(() => banksBySize(ctx)[0]);
   const [basket, setBasket] = useState<string[]>([]), [step, setStep] = useState<'browse' | 'review' | 'done' | 'setup'>('browse');
   const [added, setAdded] = useState<string[]>([]), [si, setSi] = useState(0);
   const owned = (pid: string) => ctx.state.wallet.find(w => w.product === pid);
   const productsOf = (k: string) => Object.entries(ctx.catalog.products).filter(([, p]) => p.brand === k)
     .sort((a, b) => (+!!owned(a[0]) - +!!owned(b[0])) || (+(a[1].status === 'closed') - +(b[1].status === 'closed')) || a[1].name.localeCompare(b[1].name));
-  const banks = useMemo(() => Object.keys(ctx.catalog.brands).filter(k => productsOf(k).length).sort((a, b) => brandOf(ctx, a).name.localeCompare(brandOf(ctx, b).name)), [ctx]);
   const S = styles;
 
   /* New cards that need categories picked or a bonus activated, in the order added */
@@ -92,56 +90,36 @@ export default function Add() {
     </Pressable>
   );
 
-  if (bank) {
-    const b = brandOf(ctx, bank), t = q.trim().toLowerCase();
-    const items = productsOf(bank).filter(([id, p]) => cardMatches(ctx, id, p, t));
-    /* Not in your wallet first, closed cards last, then popular, then A–Z */
-    const groups = groupCards(items, (id, p) => (owned(id) ? 2 : 0) + (p.status === 'closed' ? 1 : 0));
-    const toBanks = () => { setBank(null); setQ(''); };
-    return (
-      <SwipeBack key={bank} onBack={toBanks}>{/* swipe right = All banks */}
-      <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={S.wrap} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets stickyHeaderIndices={[0]}>
-        {head(<Back c={c} label="All banks" onPress={toBanks} />)}
-        <Text style={[S.h, { color: c.ink }]}>{b.name}</Text>
-        <Text style={[S.sub, { color: c.muted }]}>{b.note ? b.note + '. ' : ''}Tap every card you carry.</Text>
-        {productsOf(bank).length > 3 ? search(`Search ${b.short || b.name} cards`) : null}
-        {groups.length === 1 ? <List style={{ marginTop: 14 }}>{groups[0][1].map(([id], i) => cardRow(id, i, true))}</List>
-          : groups.map(([g, list]) => (
-            <View key={g}>
-              <Text style={[S.sec, { color: c.ink }]}>{g}</Text>
-              <List>{list.map(([id], i) => cardRow(id, i, true))}</List>
-            </View>
-          ))}
-        {!items.length ? <Text style={[S.hint, { color: c.muted }]}>No {b.name} cards match “{q}”.</Text> : null}
-        {request(t ? `${b.short || b.name} ${q.trim()}` : '')}
-      </ScrollView>
-      </SwipeBack>
-    );
-  }
-
-  const t = q.trim().toLowerCase();
-  const bankRow = (k: string, i: number) => <Row key={k} first={i === 0} title={brandOf(ctx, k).name} onPress={() => { setBank(k); setQ(''); }}
-    right={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Text style={[S.count, { color: c.muted }]}>{productsOf(k).length} card{productsOf(k).length > 1 ? 's' : ''}</Text><Icon name="chevR" color={c.muted} size={18} /></View>} />;
-  const mb = t ? banks.filter(k => { const b = brandOf(ctx, k); return (b.name + ' ' + b.short + ' ' + (b.note || '')).toLowerCase().includes(t); }) : [];
+  /* One screen: bank tiles on top, the chosen bank's cards below. The basket survives switching banks
+     (each tile counts its picks), and search looks across every bank. */
+  const t = q.trim();
   const mc = t ? Object.entries(ctx.catalog.products).filter(([id, p]) => cardMatches(ctx, id, p, t)).map(([id]) => id) : [];
+  const b = brandOf(ctx, bank);
+  /* Not in your wallet first, closed cards last, then popular, then A–Z */
+  const groups = groupCards(productsOf(bank), (id, p) => (owned(id) ? 2 : 0) + (p.status === 'closed' ? 1 : 0));
   return (
     <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={S.wrap} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets stickyHeaderIndices={[0]}>
       {head(<Text style={[S.h, { color: c.ink }]}>Add cards</Text>)}
-      <Text style={[S.sub, { color: c.muted }]}>Choose a bank, or search, and tap every card you carry.</Text>
-      {search('Search banks or cards')}
+      <Text style={[S.sub, { color: c.muted }]}>Pick a bank, then tap every card you carry. Your picks stay as you switch banks.</Text>
+      {search('Or search all cards')}
       {t ? (
         <>
-          {mb.length ? <><Text style={[S.sec, { color: c.ink }]}>Banks</Text><List>{mb.map(bankRow)}</List></> : null}
-          {mc.length ? <><Text style={[S.sec, { color: c.ink }]}>Cards</Text><List>{mc.map((id, i) => cardRow(id, i))}</List></> : null}
-          {!mb.length && !mc.length ? <Text style={[S.hint, { color: c.muted }]}>No banks or cards match “{q}”.</Text> : null}
-          {request(q.trim())}
+          {mc.length ? <List style={{ marginTop: 14 }}>{mc.map((id, i) => cardRow(id, i))}</List>
+            : <Text style={[S.hint, { color: c.muted }]}>No cards match “{q}”.</Text>}
+          {request(t)}
         </>
       ) : (
         <>
-          <Text style={[S.sec, { color: c.ink }]}>Most popular</Text>
-          <List>{POPULAR_BRANDS.filter(k => banks.includes(k)).map(bankRow)}</List>
-          <Text style={[S.sec, { color: c.ink }]}>All banks A–Z</Text>
-          <List>{banks.map(bankRow)}</List>
+          <BankTiles ctx={ctx} bank={bank} onPick={setBank} picked={basket} />
+          <Text style={[S.sec, { color: c.ink }]}>{b.name}</Text>
+          {b.note ? <Text style={[S.sub, { color: c.muted, marginTop: -4 }]}>{b.note}.</Text> : null}
+          {groups.length === 1 ? <List>{groups[0][1].map(([id], i) => cardRow(id, i, true))}</List>
+            : groups.map(([g, list]) => (
+              <View key={g}>
+                <Text style={[S.grp, { color: c.muted }]}>{g}</Text>
+                <List>{list.map(([id], i) => cardRow(id, i, true))}</List>
+              </View>
+            ))}
           {request()}
         </>
       )}
@@ -197,11 +175,10 @@ function Review({ ids, back, remove, add }: { ids: string[]; back: () => void; r
   );
 }
 
-/* Confirmation splash; moves on to setup by itself */
+/* Confirmation page; stays until tapped (Continue to setup, or OK to close) */
 function Done({ ids, setupCount, next }: { ids: string[]; setupCount: number; next: () => void }) {
   const c = useColors(), ctx = useCtx(), S = styles;
   const ws = ids.map(id => ctx.state.wallet.find(w => w.id === id)).filter(Boolean) as NonNullable<ReturnType<typeof ctx.state.wallet.find>>[];
-  useEffect(() => { if (!setupCount) return; const t = setTimeout(next, 1800); return () => clearTimeout(t); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const one = ws.length === 1;
   return (
     <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={S.wrap} stickyHeaderIndices={[0]}>
@@ -223,7 +200,7 @@ function Done({ ids, setupCount, next }: { ids: string[]; setupCount: number; ne
         {setupCount ? `\nNext: ${setupCount === 1 && one ? 'set up its categories and bonuses' : `set up ${setupCount === 1 ? 'one card' : setupCount + ' cards'}`}.` : '\nLucro will use it for your answers right away.'}
       </Text>
       <View style={{ marginTop: 24 }}>
-        <Button title={setupCount ? 'Continue' : 'Done'} onPress={next} />
+        <Button title={setupCount ? 'Continue' : 'OK'} onPress={next} />
       </View>
     </ScrollView>
   );
@@ -234,12 +211,12 @@ function Setup({ id, n, of, next }: { id: string; n: number; of: number; next: (
   const c = useColors(), ctx = useCtx(), S = styles;
   const w = ctx.state.wallet.find(x => x.id === id)!, p = productOf(ctx, w.product)!;
   const [draft, setDraft] = useState<SetupDraft>(() => draftOf(ctx, w));
-  const reminders = useApp(s => s.state.profile.reminders), quarterly = !!(p.rotating || (p.choice || []).some(s => s.period === 'quarter'));
-  const [remind, setRemind] = useState(reminders !== false);
+  const remindOn = useRemindersOn(), quarterly = !!(p.rotating || (p.choice || []).some(s => s.period === 'quarter'));
+  const [remind, setRemind] = useState(false); // opt-in: the phone's prompt only follows a choice the person made
   const ok = draftComplete(p, draft);
   const save = () => {
     saveSetup(id, draft, `${dn(ctx, w)} is set up`);
-    if (quarterly && remind && !reminders) enableReminders();
+    if (quarterly && remind && !remindOn) enableReminders();
     next();
   };
   return (
@@ -257,7 +234,7 @@ function Setup({ id, n, of, next }: { id: string; n: number; of: number; next: (
         </View>
       </View>
       <CardSetupForm ctx={ctx} w={w} draft={draft} onChange={setDraft} />
-      {quarterly && reminders !== true ? (
+      {quarterly && !remindOn ? (
         <View style={[S.remind, { backgroundColor: c.surface }]}>
           <Icon name="bell" color={c.accent} />
           <View style={{ flex: 1 }}>
@@ -291,6 +268,7 @@ const styles = StyleSheet.create({
   sec: { fontFamily: fonts.display, fontSize: 19, marginTop: 24, marginBottom: 10 },
   hint: { fontFamily: fonts.body, fontSize: 13, marginTop: 10, lineHeight: 19 },
   count: { fontFamily: fonts.body, fontSize: 14 },
+  grp: { fontFamily: fonts.medium, fontSize: 13, marginTop: 10, marginBottom: 6 },
   search: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 14, minHeight: 50 },
   searchInput: { flex: 1, fontFamily: fonts.body, fontSize: 16, paddingVertical: 12 },
   addBtn: { borderRadius: 10, paddingHorizontal: 12, minHeight: 34, justifyContent: 'center' },

@@ -201,7 +201,9 @@ products = {
         "2026-Q1": {"cats": ["grocery", "costco", "streaming"], "label": "Grocery, wholesale clubs & select streaming"},
         "2026-Q2": {"cats": ["dining", "home"], "label": "Restaurants & home improvement"},
         "2026-Q3": {"cats": ["gas", "transit", "drugstore"], "label": "Gas & EV charging, airlines & public transit, drugstores"},
-        "2026-Q4": {"cats": ["dining", "entertainment", "utilities"], "label": "Restaurants, entertainment & utilities", "opens": "2026-09-01"}}},
+        "2026-Q4": {"cats": ["dining", "entertainment", "utilities"], "label": "Restaurants, entertainment & utilities", "opens": "2026-09-01"},
+        # 2027-Q1 from the Discover app (cardmember view, 2026-12-20): the calendar page was erroring. Seen open on 2026-12-20.
+        "2027-Q1": {"cats": ["grocery", "home", "department"], "label": "Grocery stores, home improvement & department stores", "opens": "2026-12-20"}}},
     "perks": ["New cardholders: all cash back matched at the end of year one",
               "Accounts are moving to Capital One; rewards stay the same"],
     "source": src("https://www.discover.com/credit-cards/cash-back/it-card.html",
@@ -1088,7 +1090,7 @@ LOGIN = {
 for k, u in LOGIN.items():
     brands[k]["login"] = u
 
-catalog = {"version": "2026.12.11", "updated": CHECKED, "brands": brands, "products": products, "stores": stores}
+catalog = {"version": "2026.12.20", "updated": CHECKED, "brands": brands, "products": products, "stores": stores}
 out = pathlib.Path(__file__).resolve().parent.parent / "catalog.json"  # repo root, next to index.html
 out.write_text(json.dumps(catalog, indent=1, ensure_ascii=False))
 print(f"{len(products)} cards, {len(brands)} brands -> {out}")
