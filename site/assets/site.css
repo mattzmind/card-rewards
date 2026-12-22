@@ -75,6 +75,8 @@ p { margin: 0; }
 /* App Store "coming soon" badge (no Apple logo until the app is live) */
 .store-badge { display: inline-flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 20px 8px 14px; border-radius: 14px; background: var(--ink); color: #fff; text-decoration: none; }
 .store-badge:hover { background: var(--ink-2); color: #fff; }
+.appstore-badge { display: inline-flex; border-radius: 10px; }
+.appstore-badge img { display: block; height: 56px; width: auto; }
 .store-badge svg { width: 30px; height: 30px; }
 .store-badge small { display: block; font-size: 11.5px; opacity: .78; letter-spacing: .02em; line-height: 1.2; }
 .store-badge b { display: block; font-family: var(--display); font-size: 19px; font-weight: 700; line-height: 1.15; letter-spacing: -.01em; }

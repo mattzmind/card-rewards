@@ -16,7 +16,7 @@ Every placeholder is marked in the HTML, so a search finds them all.
 | **Domain** | canonical/OG tags, sitemap.xml, robots.txt, `CNAME` | search `lucrorewards.com` | done: `lucrorewards.com` |
 | **Emails** | Support, Privacy, Terms, About | search `data-ph="email"` (text and `mailto:`) | done: `support@lucrorewards.com` for help, privacy and terms; `info@lucrorewards.com` for general questions and the launch list |
 | **Developer / legal name** | footer ©, Privacy, Terms | search `data-ph="entity"` | `Lucro` |
-| **App Store link** | "Get the app" buttons, store badge | search `data-ph="appstore"` (`href="#get"`) | coming-soon badge |
+| **App Store link** | "Get the app" buttons, store badge | search `data-ph="appstore"` (`href="#get"`) | done: official Download on the App Store badge (assets/img/app-store-badge.svg), links to https://apps.apple.com/us/app/lucro-rewards/id6820859744 |
 | **Governing law state** | Terms §11 | search `data-ph="state"` | `[State]` |
 | **Effective date** | Privacy, Terms | "Effective October 5, 2026" | update if you change the policies |
 
