@@ -39,7 +39,7 @@ export default function Privacy() {
       <List grouped>
         <Row first icon="lock" title="Privacy Policy" onPress={() => { tap(); openSite('privacy'); }} />
       </List>
-      <Footnote>Lucro has no accounts and never asks for card numbers or bank logins. Your wallet stays on this phone.</Footnote>
+      <Footnote>Lucro has no accounts and never asks for card numbers or bank logins. Your wallet stays on this phone. We only get your email if you tick Email me back when you send feedback, and we use it only to reply.</Footnote>
 
       <List grouped style={{ marginTop: 28 }}>
         <Row first icon="trash" title="Erase all data" onPress={erase} right={<View />} danger />
