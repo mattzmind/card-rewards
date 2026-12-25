@@ -1,0 +1,140 @@
+{
+  "_about": "Review pages for the 3-site cross-check (CLAUDE.md). Read when the issuer page refuses automated visits or doesn't show a rate or the fee. A card passes only if sites from 3 different owners all agree with the catalog. Bankrate and The Points Guy share an owner and count once. Readable by our polite checker: Bankrate/TPG, CNBC Select, WalletHub. Blocked: NerdWallet, U.S. News, Forbes Advisor.",
+  "boa_customized_cash": [
+    "https://www.bankrate.com/credit-cards/reviews/why-i-love-bank-of-america-cash-rewards/",
+    "https://www.cnbc.com/select/bank-of-america-customized-cash-rewards-credit-card-review/",
+    "https://wallethub.com/d/bank-of-america-cash-rewards-credit-card-128c"
+  ],
+  "boa_unlimited_cash": [
+    "https://www.bankrate.com/credit-cards/reviews/bank-of-america-unlimited-cash-rewards-card/",
+    "https://www.cnbc.com/select/bank-of-america-unlimited-cash-rewards-credit-card-review/",
+    "https://wallethub.com/d/bank-of-america-unlimited-cash-rewards-credit-card-1687c"
+  ],
+  "boa_travel_rewards": [
+    "https://www.bankrate.com/credit-cards/reviews/bank-of-america-travel-rewards-credit-card/",
+    "https://www.cnbc.com/select/bank-of-america-travel-rewards-card-review/",
+    "https://wallethub.com/d/bank-of-america-travel-rewards-credit-card-682c"
+  ],
+  "boa_premium_rewards": [
+    "https://www.bankrate.com/credit-cards/reviews/bank-of-america-premium-rewards-credit-card/",
+    "https://wallethub.com/d/bank-of-america-premium-rewards-credit-card-3065c"
+  ],
+  "boa_premium_rewards_elite": [
+    "https://thepointsguy.com/credit-cards/reviews/bank-of-america-premium-rewards-elite-credit-card-review-a-formidable-contender",
+    "https://www.cnbc.com/select/bank-of-america-launches-premium-rewards-luxury-credit-card/",
+    "https://wallethub.com/d/bank-of-america-premium-rewards-elite-credit-card-3377c"
+  ],
+  "boa_bankamericard": [
+    "https://www.bankrate.com/credit-cards/reviews/bankamericard-credit-card/",
+    "https://wallethub.com/d/bank-of-america-credit-card-146c"
+  ],
+  "boa_atmos_ascent": [
+    "https://www.bankrate.com/credit-cards/reviews/atmos-ascent-rewards-card/",
+    "https://www.cnbc.com/select/atmos-rewards-ascent-visa-card-review/",
+    "https://wallethub.com/d/atmos-rewards-ascent-visa-signature-card-176c"
+  ],
+  "synchrony_premier": [
+    "https://www.bankrate.com/credit-cards/reviews/synchrony-premier-world-mastercard/",
+    "https://www.cnbc.com/select/best-2-percent-cash-back-credit-cards/",
+    "https://wallethub.com/d/synchrony-premier-world-mastercard-3350c"
+  ],
+  "usaa_preferred_cash": [
+    "https://www.bankrate.com/credit-cards/reviews/usaa-preferred-cash-rewards-visa-signature/",
+    "https://www.cnbc.com/select/best-usaa-credit-cards/",
+    "https://wallethub.com/d/usaa-preferred-cash-rewards-visa-2192c"
+  ],
+  "creditone_platinum": [
+    "https://www.bankrate.com/credit-cards/reviews/credit-one-platinum-rewards-visa-no-annual-fee/",
+    "https://wallethub.com/d/credit-one-bank-platinum-rewards-visa-3357c"
+  ],
+  "citi_custom_cash": [
+    "https://www.bankrate.com/finance/credit-cards/reviews/citi-custom-cash-card/",
+    "https://www.cnbc.com/select/citi-custom-cash-credit-card-review/",
+    "https://wallethub.com/d/citi-custom-cash-card-3345c"
+  ],
+  "citi_rewards_plus": [
+    "https://www.bankrate.com/finance/credit-cards/reviews/citi-rewards-card/",
+    "https://www.cnbc.com/select/citi-rewards-plus-credit-card-review/",
+    "https://wallethub.com/d/citi-rewards-card-3218c"
+  ],
+  "fidelity_rewards": [
+    "https://www.bankrate.com/credit-cards/reviews/fidelity-rewards-card/",
+    "https://www.cnbc.com/select/fidelity-rewards-visa-signature-credit-card-review/",
+    "https://wallethub.com/d/fidelity-credit-card-1636c"
+  ],
+  "paypal_cashback": [
+    "https://www.bankrate.com/credit-cards/paypal-launches-a-best-in-class-cash-back-credit-card/",
+    "https://www.cnbc.com/select/paypal-cashback-mastercard-review/",
+    "https://wallethub.com/d/paypal-credit-card-3091c"
+  ],
+  "penfed_power_cash": [
+    "https://www.cnbc.com/select/best-cash-back-credit-cards-with-no-annual-fee/",
+    "https://wallethub.com/d/penfed-credit-union-power-cash-rewards-credit-card-2746c"
+  ],
+  "pnc_cash_rewards": [
+    "https://wallethub.com/d/pnc-cash-rewards-visa-credit-card-3100c"
+  ],
+  "usbank_smartly": [
+    "https://www.bankrate.com/credit-cards/reviews/us-bank-smartly-visa-signature-card/",
+    "https://www.cnbc.com/select/us-bank-smartly-visa-signature-card-review/",
+    "https://wallethub.com/d/us-bank-smartly-credit-card-3528c"
+  ],
+  "lowes_mylowes": [
+    "https://www.cnbc.com/select/lowes-credit-card-review/",
+    "https://wallethub.com/d/lowes-store-card-1791c"
+  ],
+  "samsclub_mastercard": [
+    "https://www.bankrate.com/finance/credit-cards/reviews/sams-club-mastercard/",
+    "https://wallethub.com/d/sams-club-credit-card-1946c"
+  ],
+  "amazon_store_card": [
+    "https://wallethub.com/d/amazon-store-card-782c"
+  ],
+  "robinhood_gold": [
+    "https://www.bankrate.com/credit-cards/news/robinhood-gold-pros-cons/",
+    "https://www.cnbc.com/select/robinhood-gold-card-announcement/",
+    "https://wallethub.com/d/robinhood-credit-card-3506c"
+  ],
+  "wells_one_key": [
+    "https://www.bankrate.com/credit-cards/issuers/wells-fargo/",
+    "https://www.cnbc.com/select/wells-fargo-expedia-one-key-credit-cards/",
+    "https://wallethub.com/d/one-key-credit-card-3519c"
+  ],
+  "wells_autograph": [
+    "https://www.bankrate.com/credit-cards/reviews/wells-fargo-autograph-card/",
+    "https://www.cnbc.com/select/wells-fargo-autograph-card-review/",
+    "https://wallethub.com/d/wells-fargo-autograph-card-3401c"
+  ],
+  "ollo_everyday_rewards": [
+    "https://wallethub.com/d/ollo-everyday-rewards-mastercard-3180c"
+  ],
+  "amex_green": [
+    "https://www.bankrate.com/finance/credit-cards/why-i-love-american-express-green-card/",
+    "https://www.cnbc.com/select/american-express-green-card-review/",
+    "https://wallethub.com/d/american-express-classic-green-card-467c"
+  ],
+  "amex_delta_blue": [
+    "https://www.bankrate.com/credit-cards/reviews/blue-delta-skymiles-credit-card/",
+    "https://wallethub.com/d/blue-delta-skymiles-3054c"
+  ],
+  "amex_blue_business_cash": [
+    "https://www.bankrate.com/credit-cards/reviews/american-express-blue-business-cash-card/",
+    "https://www.cnbc.com/select/american-express-blue-business-cash-review/",
+    "https://wallethub.com/d/american-express-blue-business-cash-card-3248c"
+  ],
+  "apple_card": [
+    "https://www.bankrate.com/credit-cards/reviews/apple-card/",
+    "https://www.cnbc.com/select/apple-card-review/",
+    "https://wallethub.com/d/apple-credit-card-417c"
+  ],
+  "boa_atmos_summit": [
+    "https://www.bankrate.com/credit-cards/reviews/atmos-rewards-summit-visa-infinite-credit-card/",
+    "https://www.cnbc.com/select/atmos-rewards-summit-visa-infinite-card-review/",
+    "https://wallethub.com/d/alaska-airlines-summit-credit-card-3548c"
+  ],
+  "gemini_credit_card": [
+    "https://www.bankrate.com/credit-cards/reviews/gemini-crypto-card/",
+    "https://www.cnbc.com/select/gemini-credit-card-review/",
+    "https://wallethub.com/d/gemini-credit-card-3592c"
+  ]
+}

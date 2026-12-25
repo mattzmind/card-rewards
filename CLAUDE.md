@@ -26,7 +26,21 @@ GitHub Pages: one self-contained `index.html` built from the files in `src/`.
   cardmember agreement) before it ships: rates, caps, exclusions, annual fee, network. Reviews (NerdWallet etc.)
   can point the way but are never the source. Put the issuer URL in `source.url` with the check date.
   If the issuer doesn't state the network, use `networkOptions` so the user picks the logo instead of a guess.
-  If a rate can't be confirmed on an issuer page, leave the card out and say so.
+  **Cross-check protocol, for when the issuer page can't confirm it** (the bank blocks automated reading, or the page
+  doesn't show a rate or the fee): confirm it on 3 major review sites with 3 different owners, and all 3 must agree
+  with each other and with the catalog. Sites with one owner count once: Bankrate, The Points Guy and CreditCards.com
+  are all Red Ventures. The usual three are Bankrate (or TPG), CNBC Select and WalletHub. NerdWallet, U.S. News and
+  Forbes Advisor block automated reading, but can be read by hand. List the 3 pages for the card in
+  `tools/catalog-check/alt-sources.json` and say in the commit that the card is cross-checked, not issuer-confirmed.
+  `source.url` still points at the issuer's own page.
+  If neither the issuer page nor 3 agreeing review sites confirm a rate, leave the card out (or don't change it) and say so.
+- `tools/catalog-check/`: weekly check that catalog rates still match issuer pages (see its README). It only reports
+  (`reports/latest.md`); a person confirms each change on the issuer page before editing `build_catalog.py`.
+  Keep it polite: honest user agent, robots.txt, one page per site at a time, no disguises, proxies or CAPTCHA solving.
+  When an issuer page can't be read or doesn't show something, it runs the 3-site cross-check above using
+  `alt-sources.json`; a card passes only if 3 independent owners agree. Review sites are never a card's `source`.
+  Monthly it also runs `coverage.js`, which lists well-known cards the catalog doesn't carry (`reports/coverage.md`);
+  each lead is checked like any new card before it's added.
 
 ## Native app (`mobile/`)
 - Expo SDK 57 + TypeScript + Expo Router. See `mobile/README.md` and `mobile/AGENTS.md` (check versioned Expo docs; APIs change every SDK).

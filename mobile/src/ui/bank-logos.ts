@@ -3,6 +3,7 @@
 import type { ImageSourcePropType } from 'react-native';
 
 export const BANK_LOGOS: Record<string, ImageSourcePropType> = {
+  aaa: require('../../assets/banks/aaa.png'),
   amazon: require('../../assets/banks/amazon.png'),
   amex: require('../../assets/banks/amex.png'),
   apple: require('../../assets/banks/apple.png'),
@@ -14,6 +15,7 @@ export const BANK_LOGOS: Record<string, ImageSourcePropType> = {
   creditone: require('../../assets/banks/creditone.png'),
   discover: require('../../assets/banks/discover.png'),
   fidelity: require('../../assets/banks/fidelity.png'),
+  gemini: require('../../assets/banks/gemini.png'),
   lowes: require('../../assets/banks/lowes.png'),
   navyfederal: require('../../assets/banks/navyfederal.png'),
   paypal: require('../../assets/banks/paypal.png'),

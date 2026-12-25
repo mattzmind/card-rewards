@@ -38,3 +38,35 @@ test('issuer-checked corrections: Rewards+ gas, Aeroplan travel/gas, Shield Trav
   expect(rate(card('usbank_shield'), 'travel')).toBe(0);       // 4% only when booked in the Travel Center
   expect(catalog.products.chase_aeroplan.fee).toBe(195);
 });
+
+test('AAA Daily Advantage: 5% grocery, 3% gas, clubs, streaming & pharmacy; Travel Advantage: 5% gas, not Costco gas', () => {
+  const d = card('aaa_daily_advantage'), t = card('aaa_travel_advantage');
+  expect(rate(d, 'grocery')).toBe(5);
+  expect(rate(d, 'gas')).toBe(3);
+  expect(rate(d, 'costco_gas')).toBe(3);
+  expect(rate(d, 'costco')).toBe(3);
+  expect(rate(d, 'streaming')).toBe(3);
+  expect(rate(d, 'drugstore')).toBe(3);
+  expect(rate(d, 'dining')).toBe(1);
+  expect(rate(t, 'gas')).toBe(5);
+  expect(rate(t, 'costco_gas')).toBe(1);
+  expect(rate(t, 'dining')).toBe(3);
+  expect(rate(t, 'grocery')).toBe(3);
+  expect(evalCard(ctx, d, catById('grocery')!)?.cap?.per).toBe('year');
+});
+
+test('Batch 5 cards rank as their issuer pages say', () => {
+  expect(rate(card('chase_instacart'), 'grocery')).toBe(1);            // 5% only on Instacart itself
+  expect(rate(card('chase_doordash'), 'grocery')).toBe(2);
+  expect(rate(card('chase_southwest_premier'), 'grocery')).toBe(2.6);  // 2x at 1.3¢
+  expect(rate(card('amex_marriott_business'), 'gas')).toBeCloseTo(2.8); // 4x at 0.7¢
+  expect(rate(card('amex_graphite_business'), 'other')).toBe(2);
+  expect(rate(card('chase_ihg_premier'), 'dining')).toBe(2.5);          // 5x at 0.5¢
+  expect(rate(card('gemini_credit_card'), 'gas')).toBe(4);
+  expect(rate(card('upgrade_onecard_essentials'), 'utilities')).toBe(3);
+  const gold = card('amex_business_gold', { sel: { top2: { opts: ['dining', 'gas'] } } });
+  expect(rate(gold, 'dining')).toBe(4);
+  expect(rate(gold, 'gas')).toBe(4);
+  expect(rate(gold, 'costco_gas')).toBeUndefined();           // Costco takes only Visa
+  expect(rate(gold, 'transit')).toBe(1);
+});

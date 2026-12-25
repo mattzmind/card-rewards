@@ -1,0 +1,7 @@
+{
+  "name": "lucro-catalog-check",
+  "private": true,
+  "description": "Weekly check that catalog.json rates still match the issuer pages. See README.md.",
+  "scripts": { "check": "node check.js" },
+  "dependencies": { "puppeteer-core": "^24.0.0" }
+}

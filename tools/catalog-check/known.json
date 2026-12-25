@@ -1,0 +1,3 @@
+{
+  "_about": "Misses a person has confirmed are fine, so the weekly check stops flagging them. Add an entry only after checking the issuer's own pages. Example: \"chase_freedom_unlimited\": { \"rates\": [2], \"why\": \"Lyft 2% is a partner offer shown on Chase's Lyft page\", \"checked\": \"2026-12-25\" }"
+}

@@ -15,6 +15,12 @@ def src(url, note=None):
     if note: s["note"] = note
     return s
 
+# Re-checked on the issuer page on this date (catalog-check follow-up)
+def src5(url, note=None):
+    s = {"url": url, "checked": "2026-12-25"}
+    if note: s["note"] = note
+    return s
+
 R = lambda cats, rate, label, cond=None, note=None, excl=None: {k: v for k, v in dict(cats=cats, rate=rate, label=label, cond=cond, note=note, excl=excl).items() if v is not None}
 O = lambda id, label, cats, excl=None: {k: v for k, v in dict(id=id, label=label, cats=cats, excl=excl).items() if v is not None}
 
@@ -479,7 +485,7 @@ products.update({
     "brand": "amex", "name": "Blue Business Plus", "short": "Blue Business Plus", "network": "amex", "business": True,
     "fee": 0, "type": "points", "cpp": 1, "base": 2, "baseLabel": "Everything (first $50,000/yr, then 1x)",
     "perks": ["Business card"],
-    "source": src("https://www.nerdwallet.com/business/credit-cards/reviews/amex-blue-business-plus", "Amex's business page moved; rates from NerdWallet")},
+    "source": src5("https://www.americanexpress.com/us/credit-cards/business/business-credit-cards/american-express-blue-business-plus-credit-card-amex/")},
 
   # ── Citi ──
   "citi_strata_premier": {
@@ -585,7 +591,7 @@ products.update({
     "brand": "chase", "name": "Freedom (original)", "short": "Chase Freedom (original)", "network": "visa", "status": "closed",
     "fee": 0, "type": "cash", "base": 1, "rotating": FROT,
     "perks": ["Earns the same quarterly 5% as Freedom Flex"],
-    "source": src("https://www.nerdwallet.com/credit-cards/learn/chase-freedom-calendar", "Same quarterly calendar as Freedom Flex")},
+    "source": src5("https://media.chase.com/news/chase-freedom-2027-q1-categories", "Chase's Q1 2027 announcement; same quarterly calendar as Freedom Flex")},
 
   # ── Discover ──
   "discover_it_miles": {
@@ -739,28 +745,28 @@ products.update({
     "rules": [R(["grocery", "gas", "dining"], 4, "Grocery, gas & dining"),
               R(["phone"], 4, "Verizon", cond="Verizon purchases only")],
     "perks": ["Rewards redeem toward your Verizon bill"],
-    "source": src("https://upgradedpoints.com/credit-cards/best-store-credit-cards/")},
+    "source": src5("https://www.verizon.com/solutions-and-services/verizon-visa-card/")},
 
   # ── Bilt ──
   "bilt_blue": {
     "brand": "bilt", "name": "Bilt Blue Card", "short": "Bilt Blue", "network": "mastercard",
     "fee": 0, "type": "points", "cpp": 1, "base": 1,
     "perks": ["Also earns 4% in Bilt Cash, used to unlock points on rent or mortgage (not counted in ranking)"],
-    "source": src("https://upgradedpoints.com/news/bilt-new-credit-card-details/")},
+    "source": src5("https://www.bilt.com/card")},
   "bilt_obsidian": {
     "brand": "bilt", "name": "Bilt Obsidian Card", "short": "Bilt Obsidian", "network": "mastercard",
     "fee": 95, "type": "points", "cpp": 1, "base": 1,
     "rules": [R(["travel"], 2, "Travel")],
     "choice": [{"id": "pick", "rate": 3, "pick": 1, "period": "persistent", "label": "Your 3x pick",
-                "note": "First $25,000/yr, then 1x. Can change once a year.",
+                "note": "Grocery earns 3x on the first $25,000/yr, then 1x.",
                 "options": [O("dining", "Dining", ["dining"]), O("grocery", "Grocery", ["grocery"])]}],
     "perks": ["Also earns 4% in Bilt Cash (not counted in ranking)"],
-    "source": src("https://upgradedpoints.com/news/bilt-new-credit-card-details/")},
+    "source": src5("https://www.bilt.com/card")},
   "bilt_palladium": {
     "brand": "bilt", "name": "Bilt Palladium Card", "short": "Bilt Palladium", "network": "mastercard",
     "fee": 495, "type": "points", "cpp": 1, "base": 2,
     "perks": ["Also earns 4% in Bilt Cash (not counted in ranking)"],
-    "source": src("https://upgradedpoints.com/news/bilt-new-credit-card-details/")},
+    "source": src5("https://www.bilt.com/card")},
 
   # ── Credit unions & others ──
   "nfcu_cashrewards": {
@@ -965,6 +971,335 @@ products.update({
     "source": src4("https://www.td.com/us/en/personal-banking/credit-cards/double-up")},
 })
 
+# ── AAA (issued by Comenity Capital Bank), checked on AAA's own card pages 2026-12-25 ──
+AAA_URL = "https://www.ace.aaa.com/content/ace-www/en/financial/aaa-credit-card.html"
+brands.update({
+    "aaa": {"name": "AAA", "short": "AAA", "mono": "AA", "colors": ["#0a3d91", "#e31837"]},
+})
+DAILY_CAP = "Max $500 cash back/yr across grocery, wholesale clubs & gas combined, then 1%"
+products.update({
+  "aaa_daily_advantage": {
+    "brand": "aaa", "name": "Daily Advantage Visa Signature", "short": "AAA Daily Advantage", "network": "visa",
+    "fee": 0, "type": "cash", "base": 1,
+    "rules": [R(["grocery"], 5, "Grocery stores", note=DAILY_CAP),
+              R(["gas", "costco_gas"], 3, "Gas & EV charging", note=DAILY_CAP),
+              R(["costco", "warehouse"], 3, "Wholesale clubs", note=DAILY_CAP),
+              R(["streaming"], 3, "Streaming services"),
+              R(["drugstore"], 3, "Pharmacies")],
+    "perks": ["3% on AAA purchases", "Bonus rates need enrollment in the AAA Daily Advantage program",
+              "No AAA membership needed", "No foreign transaction fee"],
+    "source": src5(AAA_URL, "Issued by Comenity Capital Bank; rates and caps from the card page footnotes")},
+  "aaa_travel_advantage": {
+    "brand": "aaa", "name": "Travel Advantage Visa Signature", "short": "AAA Travel Advantage", "network": "visa",
+    "fee": 0, "type": "cash", "base": 1,
+    "rules": [R(["gas"], 5, "Gas & EV charging", note="Max $350 cash back/yr (about $7,000 spent), then 1%. Gas at warehouse clubs may not count",
+                excl=["costco_gas"]),
+              R(["travel"], 3, "Travel"), R(["dining"], 3, "Restaurants"), R(["grocery"], 3, "Grocery stores")],
+    "perks": ["3% on AAA purchases", "Bonus rates need enrollment in the AAA Travel Advantage program",
+              "No AAA membership needed", "No foreign transaction fee"],
+    "source": src5(AAA_URL, "Issued by Comenity Capital Bank; rates and caps from the card page footnotes")},
+})
+
+# ════════════════ Batch 5 (2026-12-25): major cards that were missing ════════════════
+# Each card was read on the issuer's own page on 2026-12-25 (Amex pages through the catalog-check browser).
+brands.update({
+    "sofi": {"name": "SoFi", "short": "SoFi", "mono": "SF", "colors": ["#0ea5e9", "#0c4a6e"]},
+    "upgrade": {"name": "Upgrade", "short": "Upgrade", "mono": "UP", "colors": ["#16a34a", "#0f172a"], "note": "Issued by Upgrade's bank partners"},
+    "gemini": {"name": "Gemini", "short": "Gemini", "mono": "GM", "colors": ["#06b6d4", "#0f172a"], "note": "Issued by WebBank"},
+})
+products.update({
+  "chase_southwest_premier": {
+    "brand": "chase",
+    "name": "Southwest Rapid Rewards Premier",
+    "short": "Southwest Premier",
+    "network": "visa",
+    "fee": 149,
+    "type": "points",
+    "cpp": 1.3,
+    "base": 1,
+    "rules": [R(["travel"], 3, "Southwest purchases", cond="Southwest flights & Getaways only"), R(["grocery", "dining"], 2, "Grocery & dining", note="First $8,000/yr combined, then 1x"), R(["transit"], 3, "Lyft", cond="Lyft rides in the Lyft app, through Dec 31, 2027")],
+    "perks": ["Points valued at 1.3¢ for ranking", "6,000 bonus points each anniversary"],
+    "source": src5("https://creditcards.chase.com/travel-credit-cards/southwest/premier")},
+  "chase_united_club": {
+    "brand": "chase",
+    "name": "United Club Card",
+    "short": "United Club",
+    "network": "visa",
+    "fee": 695,
+    "type": "miles",
+    "cpp": 1.2,
+    "base": 1,
+    "rules": [R(["travel"], 5, "United purchases", cond="United flights & purchases only (6x more on your own fare)"), R(["dining"], 2, "Dining & delivery"), R(["travel"], 2, "Other travel")],
+    "perks": ["Miles valued at 1.2¢ for ranking", "United Club membership", "Up to two 10,000-mile award discounts a year"],
+    "source": src5("https://creditcards.chase.com/travel-credit-cards/united/united-club")},
+  "chase_marriott_bold": {
+    "brand": "chase",
+    "name": "Marriott Bonvoy Bold",
+    "short": "Marriott Bold",
+    "network": "visa",
+    "fee": 0,
+    "type": "points",
+    "cpp": 0.7,
+    "base": 1,
+    "rules": [R(["travel"], 3, "Marriott hotels", cond="Marriott Bonvoy hotels only"), R(["grocery"], 2, "Grocery stores"), R(["phone", "streaming"], 2, "Internet, cable, phone & select streaming"), R(["transit"], 2, "Taxis & limousines", note="Taxis and limos; rideshare may not count"), R(["dining"], 2, "Food delivery apps", cond="Bought directly through DoorDash, Uber Eats, Grubhub & similar")],
+    "perks": ["Points valued at 0.7¢ for ranking"],
+    "source": src5("https://creditcards.chase.com/travel-credit-cards/marriott-bonvoy/bold")},
+  "chase_ihg_traveler": {
+    "brand": "chase",
+    "name": "IHG One Rewards Traveler",
+    "short": "IHG Traveler",
+    "network": "mastercard",
+    "fee": 0,
+    "type": "points",
+    "cpp": 0.5,
+    "base": 2,
+    "rules": [R(["travel"], 5, "IHG hotels", cond="IHG hotels only"), R(["grocery", "gas", "dining"], 3, "Grocery, gas & dining")],
+    "perks": ["Points valued at 0.5¢ for ranking", "10,000 points + Gold status after $15,000 spend a year", "Utilities, internet, phone & streaming earned 3x through Dec 31, 2026; 2x after"],
+    "source": src5("https://creditcards.chase.com/travel-credit-cards/ihg-rewards-club/traveler")},
+  "chase_doordash": {
+    "brand": "chase",
+    "name": "DoorDash Rewards Mastercard",
+    "short": "DoorDash Card",
+    "network": "mastercard",
+    "fee": 0,
+    "type": "cash",
+    "base": 1,
+    "rules": [R(["dining"], 4, "DoorDash & Caviar", cond="Ordered directly on DoorDash or Caviar"), R(["dining"], 3, "Restaurants", note="Bought directly from the restaurant"), R(["grocery"], 2, "Grocery stores")],
+    "perks": ["Free year of DashPass on approval", "DashPass fees don't earn 4%"],
+    "source": src5("https://creditcards.chase.com/cash-back-credit-cards/doordash")},
+  "chase_instacart": {
+    "brand": "chase",
+    "name": "Instacart Mastercard",
+    "short": "Instacart Card",
+    "network": "mastercard",
+    "fee": 0,
+    "type": "cash",
+    "base": 1,
+    "rules": [R(["grocery"], 5, "Instacart", cond="Instacart app & site, including Instacart+", note="First $6,000/yr, then 1%"), R(["travel"], 5, "Chase Travel", cond="Booked through Chase Travel"), R(["dining", "gas", "streaming"], 2, "Dining, gas & select streaming")],
+    "perks": ["$50 Instacart credit on approval"],
+    "source": src5("https://creditcards.chase.com/cash-back-credit-cards/instacart")},
+  "amex_business_gold": {
+    "brand": "amex",
+    "name": "Business Gold Card",
+    "short": "Amex Business Gold",
+    "network": "amex",
+    "business": True,
+    "fee": 375,
+    "type": "points",
+    "cpp": 1,
+    "base": 1,
+    "rules": [R(["travel"], 3, "Flights & prepaid hotels", cond="Booked on AmexTravel.com")],
+    "choice": [{"id": "top2", "rate": 4, "pick": 2, "period": "persistent", "label": "Your top 2 categories", "note": "Amex gives 4x on your top 2 of 6 automatically each billing cycle. First $150,000/yr combined, then 1x.", "options": [O("dining", "U.S. restaurants", ["dining"]), O("gas", "U.S. gas stations", ["gas"], ["costco_gas"]), O("transit", "Transit", ["transit"]), O("phone", "U.S. wireless phone service", ["phone"]), O("electronics", "Electronics, software & cloud", ["electronics"])]}],
+    "perks": ["Business card", "U.S. advertising (online, TV, radio) is also one of the 6 categories", "Gas at superstores, supermarkets & warehouse clubs doesn't count"],
+    "source": src5("https://www.americanexpress.com/us/credit-cards/business/business-credit-cards/american-express-business-gold-card-amex/", "The 6 categories are listed in the card's offer terms")},
+  "amex_business_platinum": {
+    "brand": "amex",
+    "name": "Business Platinum Card",
+    "short": "Amex Business Platinum",
+    "network": "amex",
+    "business": True,
+    "fee": 895,
+    "type": "points",
+    "cpp": 1,
+    "base": 1,
+    "rules": [R(["travel"], 5, "Flights & prepaid hotels", cond="Booked on AmexTravel.com"), R(["electronics", "home"], 2, "Electronics, software & building supplies", note="U.S. electronics, software & cloud, construction & hardware suppliers. Up to $2,000,000/yr, then 1x")],
+    "perks": ["Business card", "2x also on U.S. shipping and single purchases of $5,000+", "35% points back on Pay with Points flights"],
+    "source": src5("https://www.americanexpress.com/us/credit-cards/business/business-credit-cards/american-express-business-platinum-credit-card-amex/")},
+  "amex_graphite_business": {
+    "brand": "amex",
+    "name": "Graphite Business Cash Unlimited",
+    "short": "Amex Graphite",
+    "network": "amex",
+    "business": True,
+    "fee": 295,
+    "type": "cash",
+    "base": 2,
+    "rules": [R(["travel"], 5, "Flights & prepaid hotels", cond="Booked through American Express Travel online")],
+    "perks": ["Business card", "Unlimited 2% cash back"],
+    "source": src5("https://www.americanexpress.com/us/credit-cards/business/business-credit-cards/graphite-business-cash-unlimited-card/")},
+  "amex_hilton_business": {
+    "brand": "amex",
+    "name": "Hilton Honors Business",
+    "short": "Hilton Business",
+    "network": "amex",
+    "business": True,
+    "fee": 195,
+    "type": "points",
+    "cpp": 0.5,
+    "base": 5,
+    "rules": [R(["travel"], 12, "Hilton hotels", cond="Booked directly with Hilton hotels")],
+    "perks": ["Business card", "Points valued at 0.5¢ for ranking", "5x on the first $100,000/yr of other purchases, then 3x", "Up to $60 back each quarter at Hilton"],
+    "source": src5("https://www.americanexpress.com/us/credit-cards/business/business-credit-cards/hilton-honors/")},
+  "amex_marriott_business": {
+    "brand": "amex",
+    "name": "Marriott Bonvoy Business",
+    "short": "Marriott Business",
+    "network": "amex",
+    "business": True,
+    "fee": 125,
+    "type": "points",
+    "cpp": 0.7,
+    "base": 2,
+    "rules": [R(["travel"], 6, "Marriott hotels", cond="Marriott Bonvoy hotels only"), R(["dining"], 4, "Restaurants worldwide"), R(["gas"], 4, "U.S. gas stations"), R(["phone"], 4, "U.S. wireless phone service", note="Bought directly from the provider")],
+    "perks": ["Business card", "Points valued at 0.7¢ for ranking", "4x also on U.S. shipping", "Free night award each year"],
+    "source": src5("https://www.americanexpress.com/us/credit-cards/business/business-credit-cards/amex-marriott-bonvoy-business-credit-card/")},
+  "amex_delta_gold_business": {
+    "brand": "amex",
+    "name": "Delta SkyMiles Gold Business",
+    "short": "Delta Gold Business",
+    "network": "amex",
+    "business": True,
+    "fee": 150,
+    "feeNote": "$0 the first year, then $150",
+    "type": "miles",
+    "cpp": 1.1,
+    "base": 1,
+    "rules": [R(["travel"], 2, "Delta purchases", cond="Delta purchases only"), R(["dining"], 2, "Restaurants")],
+    "perks": ["Business card", "Miles valued at 1.1¢ for ranking", "2x also on U.S. shipping & advertising (caps apply)", "First checked bag free"],
+    "source": src5("https://www.americanexpress.com/en-us/business/credit-cards/delta-skymiles-gold/")},
+  "amex_delta_platinum_business": {
+    "brand": "amex",
+    "name": "Delta SkyMiles Platinum Business",
+    "short": "Delta Platinum Business",
+    "network": "amex",
+    "business": True,
+    "fee": 350,
+    "type": "miles",
+    "cpp": 1.1,
+    "base": 1,
+    "rules": [R(["travel"], 3, "Delta & hotels", cond="Delta purchases and hotels"), R(["transit"], 1.5, "Transit", note="Up to $100,000/yr combined with U.S. shipping & $5K+ purchases, then 1x")],
+    "perks": ["Business card", "Miles valued at 1.1¢ for ranking", "Companion certificate each year"],
+    "source": src5("https://www.americanexpress.com/en-us/business/credit-cards/delta-skymiles-platinum/")},
+  "amex_delta_reserve_business": {
+    "brand": "amex",
+    "name": "Delta SkyMiles Reserve Business",
+    "short": "Delta Reserve Business",
+    "network": "amex",
+    "business": True,
+    "fee": 650,
+    "type": "miles",
+    "cpp": 1.1,
+    "base": 1,
+    "rules": [R(["travel"], 3, "Delta purchases", cond="Delta purchases only"), R(["transit"], 1.5, "Transit"), R(["office"], 1.5, "U.S. office supply stores")],
+    "perks": ["Business card", "Miles valued at 1.1¢ for ranking", "1.5x also on U.S. shipping", "Delta Sky Club visits"],
+    "source": src5("https://www.americanexpress.com/en-us/business/credit-cards/delta-skymiles-reserve/")},
+  "capone_spark_cash_select": {
+    "brand": "capone",
+    "name": "Spark Cash Select",
+    "short": "Spark Cash Select",
+    "network": "mastercard",
+    "networkOptions": CAPONE_NETS,
+    "business": True,
+    "fee": 0,
+    "type": "cash",
+    "base": 1.5,
+    "rules": [R(["travel"], 5, "Capital One Business Travel", cond="Hotels & rental cars through Capital One Business Travel")],
+    "perks": ["Business card"],
+    "source": src5("https://www.capitalone.com/small-business/credit-cards/spark-cash-select/", "The issuer's page doesn't say which network; pick the logo on your card")},
+  "boa_atmos_summit": {
+    "brand": "boa",
+    "name": "Atmos Rewards Summit Visa Infinite",
+    "short": "Atmos Summit",
+    "network": "visa",
+    "fee": 395,
+    "type": "points",
+    "cpp": 1.3,
+    "base": 1,
+    "rules": [R(["travel"], 3, "Alaska & Hawaiian Airlines", cond="Alaska Airlines & Hawaiian Airlines purchases"), R(["dining"], 3, "Dining")],
+    "perks": ["Points valued at 1.3¢ for ranking", "3x on purchases in foreign currencies", "10% more points with an eligible Bank of America account"],
+    "source": src5("https://www.bankofamerica.com/credit-cards/products/alaska-airlines-infinite-credit-card/")},
+  "wells_choice_privileges": {
+    "brand": "wells",
+    "name": "Choice Privileges Mastercard",
+    "short": "Choice Privileges",
+    "network": "mastercard",
+    "fee": 0,
+    "type": "points",
+    "cpp": 0.6,
+    "base": 1,
+    "rules": [R(["travel"], 5, "Choice Hotels", cond="Stays at Choice Hotels booked direct"), R(["gas", "grocery", "home", "phone"], 3, "Gas, grocery, home improvement & phone plans")],
+    "perks": ["Points valued at 0.6¢ for ranking", "Bonus points don't count through digital wallets, marketplaces or third-party payment accounts"],
+    "source": src5("https://creditcards.wellsfargo.com/choice-hotel-privileges-mastercard/")},
+  "wells_choice_privileges_select": {
+    "brand": "wells",
+    "name": "Choice Privileges Select Mastercard",
+    "short": "Choice Privileges Select",
+    "network": "mastercard",
+    "fee": 95,
+    "type": "points",
+    "cpp": 0.6,
+    "base": 1,
+    "rules": [R(["travel"], 10, "Choice Hotels", cond="Stays at Choice Hotels booked direct"), R(["gas", "grocery", "home", "phone"], 5, "Gas, grocery, home improvement & phone plans")],
+    "perks": ["Points valued at 0.6¢ for ranking", "30,000 bonus points each anniversary", "Bonus points don't count through digital wallets, marketplaces or third-party payment accounts"],
+    "source": src5("https://creditcards.wellsfargo.com/choice-hotels-privileges-select-mastercard/")},
+  "sofi_unlimited": {
+    "brand": "sofi",
+    "name": "Unlimited 2% Credit Card",
+    "short": "SoFi Unlimited 2%",
+    "network": "mastercard",
+    "fee": 0,
+    "type": "cash",
+    "base": 2,
+    "rules": [R(["travel"], 3, "SoFi Travel", cond="Booked through SoFi Travel")],
+    "perks": ["Points are worth 1¢ each into SoFi accounts"],
+    "source": src5("https://www.sofi.com/credit-card/", "Rates from SoFi's rewards terms (sofi.com/card/rewards)")},
+  "sofi_everyday_cash": {
+    "brand": "sofi",
+    "name": "Everyday Cash Rewards",
+    "short": "SoFi Everyday Cash",
+    "network": "mastercard",
+    "fee": 0,
+    "type": "cash",
+    "base": 1,
+    "rules": [R(["dining"], 3, "Dining"), R(["grocery"], 2, "Grocery"), R(["travel"], 3, "SoFi Travel", cond="Booked through SoFi Travel")],
+    "perks": ["Points are worth 1¢ each into SoFi accounts"],
+    "source": src5("https://www.sofi.com/credit-card/", "Rates from SoFi's rewards terms (sofi.com/card/rewards)")},
+  "upgrade_onecard_cash": {
+    "brand": "upgrade",
+    "name": "OneCard Cash Rewards",
+    "short": "Upgrade OneCard Cash",
+    "network": "visa",
+    "fee": 0,
+    "type": "cash",
+    "base": 1.5,
+    "perks": ["No cap on 1.5%"],
+    "source": src5("https://www.upgrade.com/credit-card/onecard-cash-rewards/")},
+  "upgrade_onecard_essentials": {
+    "brand": "upgrade",
+    "name": "OneCard Essentials",
+    "short": "Upgrade OneCard Essentials",
+    "network": "visa",
+    "fee": 0,
+    "type": "cash",
+    "base": 1,
+    "rules": [R(["gas", "grocery", "streaming", "utilities"], 3, "Gas, groceries, streaming & utilities", note="Not at Target or Walmart")],
+    "perks": [],
+    "source": src5("https://www.upgrade.com/credit-card/")},
+  "gemini_credit_card": {
+    "brand": "gemini",
+    "name": "Gemini Credit Card",
+    "short": "Gemini Card",
+    "network": "mastercard",
+    "fee": 0,
+    "type": "cash",
+    "base": 1,
+    "rules": [R(["gas", "transit"], 4, "Gas, EV charging & transit", note="First $300/mo, then 1%"), R(["dining"], 3, "Dining"), R(["grocery"], 2, "Groceries")],
+    "perks": ["Rewards are paid in crypto", "No foreign transaction fees"],
+    "source": src5("https://www.gemini.com/credit-card")},
+})
+products["chase_ihg_premier"] = {
+    "brand": "chase",
+    "name": "IHG One Rewards Premier",
+    "short": "IHG Premier",
+    "network": "mastercard",
+    "fee": 150,
+    "type": "points",
+    "cpp": 0.5,
+    "base": 3,
+    "rules": [R(["travel"], 10, "IHG hotels", cond="IHG hotels booked direct only"), R(["grocery", "gas", "dining"], 5, "Grocery, gas & dining"), R(["travel"], 5, "Flights & car rentals", cond="Airline tickets bought from the airline, and car rentals")],
+    "perks": ["Points valued at 0.5¢ for ranking", "15,000 points + 5 Elite Night Credits after $15,000 spend a year", "Anniversary free night (up to 50,000 points)"],
+    "source": src5("https://creditcards.chase.com/travel-credit-cards/ihg-rewards-club/premier", "From Jan 1, 2027 other travel earns 3x")}
+
 # ════════════════ Stores (chains with known rules) + merchant tags on card rules ════════════════
 # Only brands where knowing the store changes the answer: its real category, network limits,
 # or a card that pays more there. Small businesses just use the category tiles.
@@ -1061,7 +1396,8 @@ MERCH = [("Lowe's",["lowes"]),("Best Buy",["bestbuy"]),("United purchases",["uni
  ("Alaska & Hawaiian Airlines",["alaska","hawaiian"]),("Lyft",["lyft"]),("Verizon",["verizon"]),
  ("Disney+, Hulu & ESPN",["disneyplus","hulu","espnplus"]),("5% off at Lowe's",["lowes"]),("Expedia, Hotels.com & Vrbo",["expedia","hotelscom","vrbo"]),
  ("Airline tickets",["airline"]),("Flights & hotels booked direct",["airline","hotel"]),("Airlines",["airline"]),
- ("Checking out with PayPal",["paypal"])]
+ ("Checking out with PayPal",["paypal"]),
+ ("Food delivery apps",["doordash","ubereats","grubhub"]),("DoorDash & Caviar",["doordash"]),("Instacart",["instacart"]),("Flights & car rentals",["airline","hertz","enterprise"])]
 for pid,p in products.items():
     for r in p.get("rules",[]):
         if not r.get("cond"): continue
@@ -1090,7 +1426,7 @@ LOGIN = {
 for k, u in LOGIN.items():
     brands[k]["login"] = u
 
-catalog = {"version": "2026.12.20", "updated": CHECKED, "brands": brands, "products": products, "stores": stores}
+catalog = {"version": "2026.12.25", "updated": CHECKED, "brands": brands, "products": products, "stores": stores}
 out = pathlib.Path(__file__).resolve().parent.parent / "catalog.json"  # repo root, next to index.html
 out.write_text(json.dumps(catalog, indent=1, ensure_ascii=False))
 print(f"{len(products)} cards, {len(brands)} brands -> {out}")

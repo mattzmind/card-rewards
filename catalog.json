@@ -1,5 +1,5 @@
 {
- "version": "2026.12.20",
+ "version": "2026.12.25",
  "updated": "2026-09-29",
  "brands": {
   "amex": {
@@ -292,6 +292,44 @@
     "#16a34a",
     "#14532d"
    ]
+  },
+  "aaa": {
+   "name": "AAA",
+   "short": "AAA",
+   "mono": "AA",
+   "colors": [
+    "#0a3d91",
+    "#e31837"
+   ]
+  },
+  "sofi": {
+   "name": "SoFi",
+   "short": "SoFi",
+   "mono": "SF",
+   "colors": [
+    "#0ea5e9",
+    "#0c4a6e"
+   ]
+  },
+  "upgrade": {
+   "name": "Upgrade",
+   "short": "Upgrade",
+   "mono": "UP",
+   "colors": [
+    "#16a34a",
+    "#0f172a"
+   ],
+   "note": "Issued by Upgrade's bank partners"
+  },
+  "gemini": {
+   "name": "Gemini",
+   "short": "Gemini",
+   "mono": "GM",
+   "colors": [
+    "#06b6d4",
+    "#0f172a"
+   ],
+   "note": "Issued by WebBank"
   }
  },
  "products": {
@@ -1916,7 +1954,7 @@
    "name": "IHG One Rewards Premier",
    "short": "IHG Premier",
    "network": "mastercard",
-   "fee": 99,
+   "fee": 150,
    "type": "points",
    "cpp": 0.5,
    "base": 3,
@@ -1934,33 +1972,36 @@
     },
     {
      "cats": [
-      "travel"
-     ],
-     "rate": 5,
-     "label": "Other travel"
-    },
-    {
-     "cats": [
+      "grocery",
+      "gas",
       "dining"
      ],
      "rate": 5,
-     "label": "Dining"
+     "label": "Grocery, gas & dining"
     },
     {
      "cats": [
-      "gas"
+      "travel"
      ],
      "rate": 5,
-     "label": "Gas stations"
+     "label": "Flights & car rentals",
+     "cond": "Airline tickets bought from the airline, and car rentals",
+     "m": [
+      "airline",
+      "hertz",
+      "enterprise"
+     ]
     }
    ],
    "perks": [
     "Points valued at 0.5¢ for ranking",
-    "$100 credit + 10,000 points after $20,000 spend a year"
+    "15,000 points + 5 Elite Night Credits after $15,000 spend a year",
+    "Anniversary free night (up to 50,000 points)"
    ],
    "source": {
     "url": "https://creditcards.chase.com/travel-credit-cards/ihg-rewards-club/premier",
-    "checked": "2026-09-29"
+    "checked": "2026-12-25",
+    "note": "From Jan 1, 2027 other travel earns 3x"
    }
   },
   "chase_world_of_hyatt": {
@@ -2645,9 +2686,8 @@
     "Business card"
    ],
    "source": {
-    "url": "https://www.nerdwallet.com/business/credit-cards/reviews/amex-blue-business-plus",
-    "checked": "2026-09-29",
-    "note": "Amex's business page moved; rates from NerdWallet"
+    "url": "https://www.americanexpress.com/us/credit-cards/business/business-credit-cards/american-express-blue-business-plus-credit-card-amex/",
+    "checked": "2026-12-25"
    }
   },
   "citi_strata_premier": {
@@ -3112,9 +3152,9 @@
     "Earns the same quarterly 5% as Freedom Flex"
    ],
    "source": {
-    "url": "https://www.nerdwallet.com/credit-cards/learn/chase-freedom-calendar",
-    "checked": "2026-09-29",
-    "note": "Same quarterly calendar as Freedom Flex"
+    "url": "https://media.chase.com/news/chase-freedom-2027-q1-categories",
+    "checked": "2026-12-25",
+    "note": "Chase's Q1 2027 announcement; same quarterly calendar as Freedom Flex"
    }
   },
   "discover_it_miles": {
@@ -3983,8 +4023,8 @@
     "Rewards redeem toward your Verizon bill"
    ],
    "source": {
-    "url": "https://upgradedpoints.com/credit-cards/best-store-credit-cards/",
-    "checked": "2026-09-29"
+    "url": "https://www.verizon.com/solutions-and-services/verizon-visa-card/",
+    "checked": "2026-12-25"
    }
   },
   "bilt_blue": {
@@ -4000,8 +4040,8 @@
     "Also earns 4% in Bilt Cash, used to unlock points on rent or mortgage (not counted in ranking)"
    ],
    "source": {
-    "url": "https://upgradedpoints.com/news/bilt-new-credit-card-details/",
-    "checked": "2026-09-29"
+    "url": "https://www.bilt.com/card",
+    "checked": "2026-12-25"
    }
   },
   "bilt_obsidian": {
@@ -4029,7 +4069,7 @@
      "pick": 1,
      "period": "persistent",
      "label": "Your 3x pick",
-     "note": "First $25,000/yr, then 1x. Can change once a year.",
+     "note": "Grocery earns 3x on the first $25,000/yr, then 1x.",
      "options": [
       {
        "id": "dining",
@@ -4052,8 +4092,8 @@
     "Also earns 4% in Bilt Cash (not counted in ranking)"
    ],
    "source": {
-    "url": "https://upgradedpoints.com/news/bilt-new-credit-card-details/",
-    "checked": "2026-09-29"
+    "url": "https://www.bilt.com/card",
+    "checked": "2026-12-25"
    }
   },
   "bilt_palladium": {
@@ -4069,8 +4109,8 @@
     "Also earns 4% in Bilt Cash (not counted in ranking)"
    ],
    "source": {
-    "url": "https://upgradedpoints.com/news/bilt-new-credit-card-details/",
-    "checked": "2026-09-29"
+    "url": "https://www.bilt.com/card",
+    "checked": "2026-12-25"
    }
   },
   "nfcu_cashrewards": {
@@ -4881,6 +4921,1091 @@
    "source": {
     "url": "https://www.td.com/us/en/personal-banking/credit-cards/double-up",
     "checked": "2026-10-13"
+   }
+  },
+  "aaa_daily_advantage": {
+   "brand": "aaa",
+   "name": "Daily Advantage Visa Signature",
+   "short": "AAA Daily Advantage",
+   "network": "visa",
+   "fee": 0,
+   "type": "cash",
+   "base": 1,
+   "rules": [
+    {
+     "cats": [
+      "grocery"
+     ],
+     "rate": 5,
+     "label": "Grocery stores",
+     "note": "Max $500 cash back/yr across grocery, wholesale clubs & gas combined, then 1%"
+    },
+    {
+     "cats": [
+      "gas",
+      "costco_gas"
+     ],
+     "rate": 3,
+     "label": "Gas & EV charging",
+     "note": "Max $500 cash back/yr across grocery, wholesale clubs & gas combined, then 1%"
+    },
+    {
+     "cats": [
+      "costco",
+      "warehouse"
+     ],
+     "rate": 3,
+     "label": "Wholesale clubs",
+     "note": "Max $500 cash back/yr across grocery, wholesale clubs & gas combined, then 1%"
+    },
+    {
+     "cats": [
+      "streaming"
+     ],
+     "rate": 3,
+     "label": "Streaming services"
+    },
+    {
+     "cats": [
+      "drugstore"
+     ],
+     "rate": 3,
+     "label": "Pharmacies"
+    }
+   ],
+   "perks": [
+    "3% on AAA purchases",
+    "Bonus rates need enrollment in the AAA Daily Advantage program",
+    "No AAA membership needed",
+    "No foreign transaction fee"
+   ],
+   "source": {
+    "url": "https://www.ace.aaa.com/content/ace-www/en/financial/aaa-credit-card.html",
+    "checked": "2026-12-25",
+    "note": "Issued by Comenity Capital Bank; rates and caps from the card page footnotes"
+   }
+  },
+  "aaa_travel_advantage": {
+   "brand": "aaa",
+   "name": "Travel Advantage Visa Signature",
+   "short": "AAA Travel Advantage",
+   "network": "visa",
+   "fee": 0,
+   "type": "cash",
+   "base": 1,
+   "rules": [
+    {
+     "cats": [
+      "gas"
+     ],
+     "rate": 5,
+     "label": "Gas & EV charging",
+     "note": "Max $350 cash back/yr (about $7,000 spent), then 1%. Gas at warehouse clubs may not count",
+     "excl": [
+      "costco_gas"
+     ]
+    },
+    {
+     "cats": [
+      "travel"
+     ],
+     "rate": 3,
+     "label": "Travel"
+    },
+    {
+     "cats": [
+      "dining"
+     ],
+     "rate": 3,
+     "label": "Restaurants"
+    },
+    {
+     "cats": [
+      "grocery"
+     ],
+     "rate": 3,
+     "label": "Grocery stores"
+    }
+   ],
+   "perks": [
+    "3% on AAA purchases",
+    "Bonus rates need enrollment in the AAA Travel Advantage program",
+    "No AAA membership needed",
+    "No foreign transaction fee"
+   ],
+   "source": {
+    "url": "https://www.ace.aaa.com/content/ace-www/en/financial/aaa-credit-card.html",
+    "checked": "2026-12-25",
+    "note": "Issued by Comenity Capital Bank; rates and caps from the card page footnotes"
+   }
+  },
+  "chase_southwest_premier": {
+   "brand": "chase",
+   "name": "Southwest Rapid Rewards Premier",
+   "short": "Southwest Premier",
+   "network": "visa",
+   "fee": 149,
+   "type": "points",
+   "cpp": 1.3,
+   "base": 1,
+   "rules": [
+    {
+     "cats": [
+      "travel"
+     ],
+     "rate": 3,
+     "label": "Southwest purchases",
+     "cond": "Southwest flights & Getaways only",
+     "m": [
+      "southwest"
+     ]
+    },
+    {
+     "cats": [
+      "grocery",
+      "dining"
+     ],
+     "rate": 2,
+     "label": "Grocery & dining",
+     "note": "First $8,000/yr combined, then 1x"
+    },
+    {
+     "cats": [
+      "transit"
+     ],
+     "rate": 3,
+     "label": "Lyft",
+     "cond": "Lyft rides in the Lyft app, through Dec 31, 2027",
+     "m": [
+      "lyft"
+     ]
+    }
+   ],
+   "perks": [
+    "Points valued at 1.3¢ for ranking",
+    "6,000 bonus points each anniversary"
+   ],
+   "source": {
+    "url": "https://creditcards.chase.com/travel-credit-cards/southwest/premier",
+    "checked": "2026-12-25"
+   }
+  },
+  "chase_united_club": {
+   "brand": "chase",
+   "name": "United Club Card",
+   "short": "United Club",
+   "network": "visa",
+   "fee": 695,
+   "type": "miles",
+   "cpp": 1.2,
+   "base": 1,
+   "rules": [
+    {
+     "cats": [
+      "travel"
+     ],
+     "rate": 5,
+     "label": "United purchases",
+     "cond": "United flights & purchases only (6x more on your own fare)",
+     "m": [
+      "united"
+     ]
+    },
+    {
+     "cats": [
+      "dining"
+     ],
+     "rate": 2,
+     "label": "Dining & delivery"
+    },
+    {
+     "cats": [
+      "travel"
+     ],
+     "rate": 2,
+     "label": "Other travel"
+    }
+   ],
+   "perks": [
+    "Miles valued at 1.2¢ for ranking",
+    "United Club membership",
+    "Up to two 10,000-mile award discounts a year"
+   ],
+   "source": {
+    "url": "https://creditcards.chase.com/travel-credit-cards/united/united-club",
+    "checked": "2026-12-25"
+   }
+  },
+  "chase_marriott_bold": {
+   "brand": "chase",
+   "name": "Marriott Bonvoy Bold",
+   "short": "Marriott Bold",
+   "network": "visa",
+   "fee": 0,
+   "type": "points",
+   "cpp": 0.7,
+   "base": 1,
+   "rules": [
+    {
+     "cats": [
+      "travel"
+     ],
+     "rate": 3,
+     "label": "Marriott hotels",
+     "cond": "Marriott Bonvoy hotels only",
+     "m": [
+      "marriott"
+     ]
+    },
+    {
+     "cats": [
+      "grocery"
+     ],
+     "rate": 2,
+     "label": "Grocery stores"
+    },
+    {
+     "cats": [
+      "phone",
+      "streaming"
+     ],
+     "rate": 2,
+     "label": "Internet, cable, phone & select streaming"
+    },
+    {
+     "cats": [
+      "transit"
+     ],
+     "rate": 2,
+     "label": "Taxis & limousines",
+     "note": "Taxis and limos; rideshare may not count"
+    },
+    {
+     "cats": [
+      "dining"
+     ],
+     "rate": 2,
+     "label": "Food delivery apps",
+     "cond": "Bought directly through DoorDash, Uber Eats, Grubhub & similar",
+     "m": [
+      "doordash",
+      "ubereats",
+      "grubhub"
+     ]
+    }
+   ],
+   "perks": [
+    "Points valued at 0.7¢ for ranking"
+   ],
+   "source": {
+    "url": "https://creditcards.chase.com/travel-credit-cards/marriott-bonvoy/bold",
+    "checked": "2026-12-25"
+   }
+  },
+  "chase_ihg_traveler": {
+   "brand": "chase",
+   "name": "IHG One Rewards Traveler",
+   "short": "IHG Traveler",
+   "network": "mastercard",
+   "fee": 0,
+   "type": "points",
+   "cpp": 0.5,
+   "base": 2,
+   "rules": [
+    {
+     "cats": [
+      "travel"
+     ],
+     "rate": 5,
+     "label": "IHG hotels",
+     "cond": "IHG hotels only",
+     "m": [
+      "ihg"
+     ]
+    },
+    {
+     "cats": [
+      "grocery",
+      "gas",
+      "dining"
+     ],
+     "rate": 3,
+     "label": "Grocery, gas & dining"
+    }
+   ],
+   "perks": [
+    "Points valued at 0.5¢ for ranking",
+    "10,000 points + Gold status after $15,000 spend a year",
+    "Utilities, internet, phone & streaming earned 3x through Dec 31, 2026; 2x after"
+   ],
+   "source": {
+    "url": "https://creditcards.chase.com/travel-credit-cards/ihg-rewards-club/traveler",
+    "checked": "2026-12-25"
+   }
+  },
+  "chase_doordash": {
+   "brand": "chase",
+   "name": "DoorDash Rewards Mastercard",
+   "short": "DoorDash Card",
+   "network": "mastercard",
+   "fee": 0,
+   "type": "cash",
+   "base": 1,
+   "rules": [
+    {
+     "cats": [
+      "dining"
+     ],
+     "rate": 4,
+     "label": "DoorDash & Caviar",
+     "cond": "Ordered directly on DoorDash or Caviar",
+     "m": [
+      "doordash"
+     ]
+    },
+    {
+     "cats": [
+      "dining"
+     ],
+     "rate": 3,
+     "label": "Restaurants",
+     "note": "Bought directly from the restaurant"
+    },
+    {
+     "cats": [
+      "grocery"
+     ],
+     "rate": 2,
+     "label": "Grocery stores"
+    }
+   ],
+   "perks": [
+    "Free year of DashPass on approval",
+    "DashPass fees don't earn 4%"
+   ],
+   "source": {
+    "url": "https://creditcards.chase.com/cash-back-credit-cards/doordash",
+    "checked": "2026-12-25"
+   }
+  },
+  "chase_instacart": {
+   "brand": "chase",
+   "name": "Instacart Mastercard",
+   "short": "Instacart Card",
+   "network": "mastercard",
+   "fee": 0,
+   "type": "cash",
+   "base": 1,
+   "rules": [
+    {
+     "cats": [
+      "grocery"
+     ],
+     "rate": 5,
+     "label": "Instacart",
+     "cond": "Instacart app & site, including Instacart+",
+     "note": "First $6,000/yr, then 1%",
+     "m": [
+      "instacart"
+     ]
+    },
+    {
+     "cats": [
+      "travel"
+     ],
+     "rate": 5,
+     "label": "Chase Travel",
+     "cond": "Booked through Chase Travel"
+    },
+    {
+     "cats": [
+      "dining",
+      "gas",
+      "streaming"
+     ],
+     "rate": 2,
+     "label": "Dining, gas & select streaming"
+    }
+   ],
+   "perks": [
+    "$50 Instacart credit on approval"
+   ],
+   "source": {
+    "url": "https://creditcards.chase.com/cash-back-credit-cards/instacart",
+    "checked": "2026-12-25"
+   }
+  },
+  "amex_business_gold": {
+   "brand": "amex",
+   "name": "Business Gold Card",
+   "short": "Amex Business Gold",
+   "network": "amex",
+   "business": true,
+   "fee": 375,
+   "type": "points",
+   "cpp": 1,
+   "base": 1,
+   "rules": [
+    {
+     "cats": [
+      "travel"
+     ],
+     "rate": 3,
+     "label": "Flights & prepaid hotels",
+     "cond": "Booked on AmexTravel.com"
+    }
+   ],
+   "choice": [
+    {
+     "id": "top2",
+     "rate": 4,
+     "pick": 2,
+     "period": "persistent",
+     "label": "Your top 2 categories",
+     "note": "Amex gives 4x on your top 2 of 6 automatically each billing cycle. First $150,000/yr combined, then 1x.",
+     "options": [
+      {
+       "id": "dining",
+       "label": "U.S. restaurants",
+       "cats": [
+        "dining"
+       ]
+      },
+      {
+       "id": "gas",
+       "label": "U.S. gas stations",
+       "cats": [
+        "gas"
+       ],
+       "excl": [
+        "costco_gas"
+       ]
+      },
+      {
+       "id": "transit",
+       "label": "Transit",
+       "cats": [
+        "transit"
+       ]
+      },
+      {
+       "id": "phone",
+       "label": "U.S. wireless phone service",
+       "cats": [
+        "phone"
+       ]
+      },
+      {
+       "id": "electronics",
+       "label": "Electronics, software & cloud",
+       "cats": [
+        "electronics"
+       ]
+      }
+     ]
+    }
+   ],
+   "perks": [
+    "Business card",
+    "U.S. advertising (online, TV, radio) is also one of the 6 categories",
+    "Gas at superstores, supermarkets & warehouse clubs doesn't count"
+   ],
+   "source": {
+    "url": "https://www.americanexpress.com/us/credit-cards/business/business-credit-cards/american-express-business-gold-card-amex/",
+    "checked": "2026-12-25",
+    "note": "The 6 categories are listed in the card's offer terms"
+   }
+  },
+  "amex_business_platinum": {
+   "brand": "amex",
+   "name": "Business Platinum Card",
+   "short": "Amex Business Platinum",
+   "network": "amex",
+   "business": true,
+   "fee": 895,
+   "type": "points",
+   "cpp": 1,
+   "base": 1,
+   "rules": [
+    {
+     "cats": [
+      "travel"
+     ],
+     "rate": 5,
+     "label": "Flights & prepaid hotels",
+     "cond": "Booked on AmexTravel.com"
+    },
+    {
+     "cats": [
+      "electronics",
+      "home"
+     ],
+     "rate": 2,
+     "label": "Electronics, software & building supplies",
+     "note": "U.S. electronics, software & cloud, construction & hardware suppliers. Up to $2,000,000/yr, then 1x"
+    }
+   ],
+   "perks": [
+    "Business card",
+    "2x also on U.S. shipping and single purchases of $5,000+",
+    "35% points back on Pay with Points flights"
+   ],
+   "source": {
+    "url": "https://www.americanexpress.com/us/credit-cards/business/business-credit-cards/american-express-business-platinum-credit-card-amex/",
+    "checked": "2026-12-25"
+   }
+  },
+  "amex_graphite_business": {
+   "brand": "amex",
+   "name": "Graphite Business Cash Unlimited",
+   "short": "Amex Graphite",
+   "network": "amex",
+   "business": true,
+   "fee": 295,
+   "type": "cash",
+   "base": 2,
+   "rules": [
+    {
+     "cats": [
+      "travel"
+     ],
+     "rate": 5,
+     "label": "Flights & prepaid hotels",
+     "cond": "Booked through American Express Travel online"
+    }
+   ],
+   "perks": [
+    "Business card",
+    "Unlimited 2% cash back"
+   ],
+   "source": {
+    "url": "https://www.americanexpress.com/us/credit-cards/business/business-credit-cards/graphite-business-cash-unlimited-card/",
+    "checked": "2026-12-25"
+   }
+  },
+  "amex_hilton_business": {
+   "brand": "amex",
+   "name": "Hilton Honors Business",
+   "short": "Hilton Business",
+   "network": "amex",
+   "business": true,
+   "fee": 195,
+   "type": "points",
+   "cpp": 0.5,
+   "base": 5,
+   "rules": [
+    {
+     "cats": [
+      "travel"
+     ],
+     "rate": 12,
+     "label": "Hilton hotels",
+     "cond": "Booked directly with Hilton hotels",
+     "m": [
+      "hilton"
+     ]
+    }
+   ],
+   "perks": [
+    "Business card",
+    "Points valued at 0.5¢ for ranking",
+    "5x on the first $100,000/yr of other purchases, then 3x",
+    "Up to $60 back each quarter at Hilton"
+   ],
+   "source": {
+    "url": "https://www.americanexpress.com/us/credit-cards/business/business-credit-cards/hilton-honors/",
+    "checked": "2026-12-25"
+   }
+  },
+  "amex_marriott_business": {
+   "brand": "amex",
+   "name": "Marriott Bonvoy Business",
+   "short": "Marriott Business",
+   "network": "amex",
+   "business": true,
+   "fee": 125,
+   "type": "points",
+   "cpp": 0.7,
+   "base": 2,
+   "rules": [
+    {
+     "cats": [
+      "travel"
+     ],
+     "rate": 6,
+     "label": "Marriott hotels",
+     "cond": "Marriott Bonvoy hotels only",
+     "m": [
+      "marriott"
+     ]
+    },
+    {
+     "cats": [
+      "dining"
+     ],
+     "rate": 4,
+     "label": "Restaurants worldwide"
+    },
+    {
+     "cats": [
+      "gas"
+     ],
+     "rate": 4,
+     "label": "U.S. gas stations"
+    },
+    {
+     "cats": [
+      "phone"
+     ],
+     "rate": 4,
+     "label": "U.S. wireless phone service",
+     "note": "Bought directly from the provider"
+    }
+   ],
+   "perks": [
+    "Business card",
+    "Points valued at 0.7¢ for ranking",
+    "4x also on U.S. shipping",
+    "Free night award each year"
+   ],
+   "source": {
+    "url": "https://www.americanexpress.com/us/credit-cards/business/business-credit-cards/amex-marriott-bonvoy-business-credit-card/",
+    "checked": "2026-12-25"
+   }
+  },
+  "amex_delta_gold_business": {
+   "brand": "amex",
+   "name": "Delta SkyMiles Gold Business",
+   "short": "Delta Gold Business",
+   "network": "amex",
+   "business": true,
+   "fee": 150,
+   "feeNote": "$0 the first year, then $150",
+   "type": "miles",
+   "cpp": 1.1,
+   "base": 1,
+   "rules": [
+    {
+     "cats": [
+      "travel"
+     ],
+     "rate": 2,
+     "label": "Delta purchases",
+     "cond": "Delta purchases only",
+     "m": [
+      "delta"
+     ]
+    },
+    {
+     "cats": [
+      "dining"
+     ],
+     "rate": 2,
+     "label": "Restaurants"
+    }
+   ],
+   "perks": [
+    "Business card",
+    "Miles valued at 1.1¢ for ranking",
+    "2x also on U.S. shipping & advertising (caps apply)",
+    "First checked bag free"
+   ],
+   "source": {
+    "url": "https://www.americanexpress.com/en-us/business/credit-cards/delta-skymiles-gold/",
+    "checked": "2026-12-25"
+   }
+  },
+  "amex_delta_platinum_business": {
+   "brand": "amex",
+   "name": "Delta SkyMiles Platinum Business",
+   "short": "Delta Platinum Business",
+   "network": "amex",
+   "business": true,
+   "fee": 350,
+   "type": "miles",
+   "cpp": 1.1,
+   "base": 1,
+   "rules": [
+    {
+     "cats": [
+      "travel"
+     ],
+     "rate": 3,
+     "label": "Delta & hotels",
+     "cond": "Delta purchases and hotels",
+     "m": [
+      "delta",
+      "hotel"
+     ]
+    },
+    {
+     "cats": [
+      "transit"
+     ],
+     "rate": 1.5,
+     "label": "Transit",
+     "note": "Up to $100,000/yr combined with U.S. shipping & $5K+ purchases, then 1x"
+    }
+   ],
+   "perks": [
+    "Business card",
+    "Miles valued at 1.1¢ for ranking",
+    "Companion certificate each year"
+   ],
+   "source": {
+    "url": "https://www.americanexpress.com/en-us/business/credit-cards/delta-skymiles-platinum/",
+    "checked": "2026-12-25"
+   }
+  },
+  "amex_delta_reserve_business": {
+   "brand": "amex",
+   "name": "Delta SkyMiles Reserve Business",
+   "short": "Delta Reserve Business",
+   "network": "amex",
+   "business": true,
+   "fee": 650,
+   "type": "miles",
+   "cpp": 1.1,
+   "base": 1,
+   "rules": [
+    {
+     "cats": [
+      "travel"
+     ],
+     "rate": 3,
+     "label": "Delta purchases",
+     "cond": "Delta purchases only",
+     "m": [
+      "delta"
+     ]
+    },
+    {
+     "cats": [
+      "transit"
+     ],
+     "rate": 1.5,
+     "label": "Transit"
+    },
+    {
+     "cats": [
+      "office"
+     ],
+     "rate": 1.5,
+     "label": "U.S. office supply stores"
+    }
+   ],
+   "perks": [
+    "Business card",
+    "Miles valued at 1.1¢ for ranking",
+    "1.5x also on U.S. shipping",
+    "Delta Sky Club visits"
+   ],
+   "source": {
+    "url": "https://www.americanexpress.com/en-us/business/credit-cards/delta-skymiles-reserve/",
+    "checked": "2026-12-25"
+   }
+  },
+  "capone_spark_cash_select": {
+   "brand": "capone",
+   "name": "Spark Cash Select",
+   "short": "Spark Cash Select",
+   "network": "mastercard",
+   "networkOptions": [
+    "visa",
+    "mastercard",
+    "discover"
+   ],
+   "business": true,
+   "fee": 0,
+   "type": "cash",
+   "base": 1.5,
+   "rules": [
+    {
+     "cats": [
+      "travel"
+     ],
+     "rate": 5,
+     "label": "Capital One Business Travel",
+     "cond": "Hotels & rental cars through Capital One Business Travel"
+    }
+   ],
+   "perks": [
+    "Business card"
+   ],
+   "source": {
+    "url": "https://www.capitalone.com/small-business/credit-cards/spark-cash-select/",
+    "checked": "2026-12-25",
+    "note": "The issuer's page doesn't say which network; pick the logo on your card"
+   }
+  },
+  "boa_atmos_summit": {
+   "brand": "boa",
+   "name": "Atmos Rewards Summit Visa Infinite",
+   "short": "Atmos Summit",
+   "network": "visa",
+   "fee": 395,
+   "type": "points",
+   "cpp": 1.3,
+   "base": 1,
+   "rules": [
+    {
+     "cats": [
+      "travel"
+     ],
+     "rate": 3,
+     "label": "Alaska & Hawaiian Airlines",
+     "cond": "Alaska Airlines & Hawaiian Airlines purchases",
+     "m": [
+      "alaska",
+      "hawaiian"
+     ]
+    },
+    {
+     "cats": [
+      "dining"
+     ],
+     "rate": 3,
+     "label": "Dining"
+    }
+   ],
+   "perks": [
+    "Points valued at 1.3¢ for ranking",
+    "3x on purchases in foreign currencies",
+    "10% more points with an eligible Bank of America account"
+   ],
+   "source": {
+    "url": "https://www.bankofamerica.com/credit-cards/products/alaska-airlines-infinite-credit-card/",
+    "checked": "2026-12-25"
+   }
+  },
+  "wells_choice_privileges": {
+   "brand": "wells",
+   "name": "Choice Privileges Mastercard",
+   "short": "Choice Privileges",
+   "network": "mastercard",
+   "fee": 0,
+   "type": "points",
+   "cpp": 0.6,
+   "base": 1,
+   "rules": [
+    {
+     "cats": [
+      "travel"
+     ],
+     "rate": 5,
+     "label": "Choice Hotels",
+     "cond": "Stays at Choice Hotels booked direct"
+    },
+    {
+     "cats": [
+      "gas",
+      "grocery",
+      "home",
+      "phone"
+     ],
+     "rate": 3,
+     "label": "Gas, grocery, home improvement & phone plans"
+    }
+   ],
+   "perks": [
+    "Points valued at 0.6¢ for ranking",
+    "Bonus points don't count through digital wallets, marketplaces or third-party payment accounts"
+   ],
+   "source": {
+    "url": "https://creditcards.wellsfargo.com/choice-hotel-privileges-mastercard/",
+    "checked": "2026-12-25"
+   }
+  },
+  "wells_choice_privileges_select": {
+   "brand": "wells",
+   "name": "Choice Privileges Select Mastercard",
+   "short": "Choice Privileges Select",
+   "network": "mastercard",
+   "fee": 95,
+   "type": "points",
+   "cpp": 0.6,
+   "base": 1,
+   "rules": [
+    {
+     "cats": [
+      "travel"
+     ],
+     "rate": 10,
+     "label": "Choice Hotels",
+     "cond": "Stays at Choice Hotels booked direct"
+    },
+    {
+     "cats": [
+      "gas",
+      "grocery",
+      "home",
+      "phone"
+     ],
+     "rate": 5,
+     "label": "Gas, grocery, home improvement & phone plans"
+    }
+   ],
+   "perks": [
+    "Points valued at 0.6¢ for ranking",
+    "30,000 bonus points each anniversary",
+    "Bonus points don't count through digital wallets, marketplaces or third-party payment accounts"
+   ],
+   "source": {
+    "url": "https://creditcards.wellsfargo.com/choice-hotels-privileges-select-mastercard/",
+    "checked": "2026-12-25"
+   }
+  },
+  "sofi_unlimited": {
+   "brand": "sofi",
+   "name": "Unlimited 2% Credit Card",
+   "short": "SoFi Unlimited 2%",
+   "network": "mastercard",
+   "fee": 0,
+   "type": "cash",
+   "base": 2,
+   "rules": [
+    {
+     "cats": [
+      "travel"
+     ],
+     "rate": 3,
+     "label": "SoFi Travel",
+     "cond": "Booked through SoFi Travel"
+    }
+   ],
+   "perks": [
+    "Points are worth 1¢ each into SoFi accounts"
+   ],
+   "source": {
+    "url": "https://www.sofi.com/credit-card/",
+    "checked": "2026-12-25",
+    "note": "Rates from SoFi's rewards terms (sofi.com/card/rewards)"
+   }
+  },
+  "sofi_everyday_cash": {
+   "brand": "sofi",
+   "name": "Everyday Cash Rewards",
+   "short": "SoFi Everyday Cash",
+   "network": "mastercard",
+   "fee": 0,
+   "type": "cash",
+   "base": 1,
+   "rules": [
+    {
+     "cats": [
+      "dining"
+     ],
+     "rate": 3,
+     "label": "Dining"
+    },
+    {
+     "cats": [
+      "grocery"
+     ],
+     "rate": 2,
+     "label": "Grocery"
+    },
+    {
+     "cats": [
+      "travel"
+     ],
+     "rate": 3,
+     "label": "SoFi Travel",
+     "cond": "Booked through SoFi Travel"
+    }
+   ],
+   "perks": [
+    "Points are worth 1¢ each into SoFi accounts"
+   ],
+   "source": {
+    "url": "https://www.sofi.com/credit-card/",
+    "checked": "2026-12-25",
+    "note": "Rates from SoFi's rewards terms (sofi.com/card/rewards)"
+   }
+  },
+  "upgrade_onecard_cash": {
+   "brand": "upgrade",
+   "name": "OneCard Cash Rewards",
+   "short": "Upgrade OneCard Cash",
+   "network": "visa",
+   "fee": 0,
+   "type": "cash",
+   "base": 1.5,
+   "perks": [
+    "No cap on 1.5%"
+   ],
+   "source": {
+    "url": "https://www.upgrade.com/credit-card/onecard-cash-rewards/",
+    "checked": "2026-12-25"
+   }
+  },
+  "upgrade_onecard_essentials": {
+   "brand": "upgrade",
+   "name": "OneCard Essentials",
+   "short": "Upgrade OneCard Essentials",
+   "network": "visa",
+   "fee": 0,
+   "type": "cash",
+   "base": 1,
+   "rules": [
+    {
+     "cats": [
+      "gas",
+      "grocery",
+      "streaming",
+      "utilities"
+     ],
+     "rate": 3,
+     "label": "Gas, groceries, streaming & utilities",
+     "note": "Not at Target or Walmart"
+    }
+   ],
+   "perks": [],
+   "source": {
+    "url": "https://www.upgrade.com/credit-card/",
+    "checked": "2026-12-25"
+   }
+  },
+  "gemini_credit_card": {
+   "brand": "gemini",
+   "name": "Gemini Credit Card",
+   "short": "Gemini Card",
+   "network": "mastercard",
+   "fee": 0,
+   "type": "cash",
+   "base": 1,
+   "rules": [
+    {
+     "cats": [
+      "gas",
+      "transit"
+     ],
+     "rate": 4,
+     "label": "Gas, EV charging & transit",
+     "note": "First $300/mo, then 1%"
+    },
+    {
+     "cats": [
+      "dining"
+     ],
+     "rate": 3,
+     "label": "Dining"
+    },
+    {
+     "cats": [
+      "grocery"
+     ],
+     "rate": 2,
+     "label": "Groceries"
+    }
+   ],
+   "perks": [
+    "Rewards are paid in crypto",
+    "No foreign transaction fees"
+   ],
+   "source": {
+    "url": "https://www.gemini.com/credit-card",
+    "checked": "2026-12-25"
    }
   }
  },

@@ -1,0 +1,26 @@
+{
+  "_about": "Card-list pages the monthly coverage check reads to find well-known cards Lucro doesn't carry yet. One owner group per key: a card counts as 'major' when several owners list it. Pages that move just show up as 'could not read' in the report; replace them with the site's current list page.",
+  "Red Ventures (Bankrate, The Points Guy)": [
+    "https://www.bankrate.com/credit-cards/best-credit-cards/",
+    "https://www.bankrate.com/credit-cards/travel/best-travel-cards/",
+    "https://www.bankrate.com/credit-cards/travel/best-hotel-cards/",
+    "https://www.bankrate.com/credit-cards/issuers/wells-fargo/",
+    "https://www.bankrate.com/credit-cards/issuers/american-express-business/",
+    "https://thepointsguy.com/credit-cards/best/bank-of-america/"
+  ],
+  "CNBC Select": [
+    "https://www.cnbc.com/select/best-credit-cards/",
+    "https://www.cnbc.com/select/best-cash-back-credit-cards/",
+    "https://www.cnbc.com/select/best-travel-credit-cards/",
+    "https://www.cnbc.com/select/best-store-credit-cards/",
+    "https://www.cnbc.com/select/best-2-percent-cash-back-credit-cards/"
+  ],
+  "WalletHub": [
+    "https://wallethub.com/best-credit-cards",
+    "https://wallethub.com/best-cash-back-credit-card",
+    "https://wallethub.com/credit-cards/store/",
+    "https://wallethub.com/credit-cards/bank-of-america/",
+    "https://wallethub.com/credit-cards/wells-fargo/",
+    "https://wallethub.com/credit-cards/american-express/"
+  ]
+}
